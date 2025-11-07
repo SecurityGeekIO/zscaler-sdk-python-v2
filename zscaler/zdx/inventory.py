@@ -14,22 +14,24 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zdx.models.software_inventory import SoftwareList
 from zscaler.zdx.models.software_inventory import DeviceSoftwareInventory
 from zscaler.utils import format_url, zdx_params
+from zscaler.types import APIResult
 
 
 class InventoryAPI(APIClient):
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
         self._zdx_base_endpoint = "/zdx/v1"
 
     @zdx_params
-    def list_softwares(self, query_params=None) -> tuple:
+    def list_softwares(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Returns a list of all software in ZDX.
 
@@ -89,21 +91,18 @@ class InventoryAPI(APIClient):
         response, error = self._request_executor.execute(request)
         if error:
             return (None, response, error)
-
+    
         try:
-            # Convert the response body into a dictionary
-            data = self.form_response_body(response.get_body())
-            # Extract the list of software items (each as a dict)
-            software_items = data.get("software", [])
-            # Instantiate a SoftwareList object for each item using the defensive model
-            result = [SoftwareList(item) for item in software_items]
+            # Parse the wrapper response and extract the individual software items
+            # Use response.get_body() directly to avoid camelCase conversion for ZDX
+            software_list_wrapper = SoftwareList(response.get_body())
+            result = software_list_wrapper.software  # This is the list of DeviceSoftwareInventory objects
         except Exception as error:
             return (None, response, error)
-
         return (result, response, None)
 
     @zdx_params
-    def list_software_keys(self, software_key: str, query_params=None) -> tuple:
+    def list_software_keys(self, software_key: str, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Returns a list of all users and devices for the given software name and version.
 
@@ -168,8 +167,9 @@ class InventoryAPI(APIClient):
             return (None, response, error)
 
         try:
-            result = [DeviceSoftwareInventory(self.form_response_body(response.get_body()))]
+            # Parse the wrapper response and extract the individual software items
+            software_list_wrapper = SoftwareList(self.form_response_body(response.get_body()))
+            result = software_list_wrapper.software  # This is the list of DeviceSoftwareInventory objects
         except Exception as error:
             return (None, response, error)
-
         return (result, response, None)

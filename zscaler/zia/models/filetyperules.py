@@ -15,6 +15,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zia.models import device_groups as device_groups
@@ -34,7 +35,7 @@ class FileTypeControlRules(ZscalerObject):
     A class for FileTypeControlRules objects.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the FileTypeControlRules model based on API response.
 
@@ -62,6 +63,7 @@ class FileTypeControlRules(ZscalerObject):
             self.last_modified_time = config["lastModifiedTime"] if "lastModifiedTime" in config else None
             self.access_control = config["accessControl"] if "accessControl" in config else None
             self.name = config["name"] if "name" in config else None
+            self.password_protected = config["passwordProtected"] if "passwordProtected" in config else None
 
             self.device_trust_levels = ZscalerCollection.form_list(
                 config["deviceTrustLevels"] if "deviceTrustLevels" in config else [], str
@@ -144,8 +146,9 @@ class FileTypeControlRules(ZscalerObject):
             self.labels = []
             self.zpa_app_segments = []
             self.cloud_applications = []
+            self.password_protected = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """
@@ -184,6 +187,7 @@ class FileTypeControlRules(ZscalerObject):
             "accessControl": self.access_control,
             "name": self.name,
             "cloudApplications": self.cloud_applications,
+            "passwordProtected": self.password_protected,
         }
         parent_req_format.update(current_obj_format)
         return parent_req_format

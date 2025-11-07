@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zia.models import device_groups as device_groups
@@ -31,6 +32,7 @@ from zscaler.zia.models import cloud_firewall_nw_service_groups as nw_service_gr
 from zscaler.zia.models import cloud_firewall_nw_service as nw_service
 from zscaler.zia.models import cloud_firewall_nw_application_groups as nw_application_groups
 from zscaler.zia.models import common as common_reference
+from zscaler.zia.models import common as common
 
 
 class FirewallRule(ZscalerObject):
@@ -38,7 +40,7 @@ class FirewallRule(ZscalerObject):
     A class representing a Firewall Rule object.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
         if config:
             self.access_control = config["accessControl"] if "accessControl" in config else None
@@ -53,7 +55,6 @@ class FirewallRule(ZscalerObject):
             self.state = config["state"] if "state" in config else None
             self.description = config["description"] if "description" in config else None
             self.last_modified_time = config["lastModifiedTime"] if "lastModifiedTime" in config else None
-            self.last_modified_by = config["lastModifiedBy"] if "lastModifiedBy" in config else None
             self.exclude_src_countries = config["excludeSrcCountries"] if "excludeSrcCountries" in config else False
             # Handling lists of simple values
             self.dest_ip_categories = ZscalerCollection.form_list(
@@ -83,11 +84,10 @@ class FirewallRule(ZscalerObject):
                 config["destAddresses"] if "destAddresses" in config else [], str
             )
 
-            # Handling nested lists of objects
             self.app_service_groups = ZscalerCollection.form_list(
                 config["appServiceGroups"] if "appServiceGroups" in config else [], app_services.AppServices
             )
-            self.nw_services = ZscalerCollection.form_list(
+            self.app_services = ZscalerCollection.form_list(
                 config["appServices"] if "appServices" in config else [], app_services.AppServices
             )
             self.locations = ZscalerCollection.form_list(
@@ -128,7 +128,7 @@ class FirewallRule(ZscalerObject):
 
             self.devices = ZscalerCollection.form_list(config["devices"] if "devices" in config else [], devices.Devices)
 
-            self.nw_services = ZscalerCollection.form_list(
+            self.labels = ZscalerCollection.form_list(
                 config["labels"] if "labels" in config else [], rule_labels.RuleLabels
             )
 
@@ -151,6 +151,15 @@ class FirewallRule(ZscalerObject):
 
             self.predefined = config["predefined"] if "predefined" in config else False
 
+            if "lastModifiedBy" in config:
+                if isinstance(config["lastModifiedBy"], common.CommonBlocks):
+                    self.last_modified_by = config["lastModifiedBy"]
+                elif config["lastModifiedBy"] is not None:
+                    self.last_modified_by = common.CommonBlocks(config["lastModifiedBy"])
+                else:
+                    self.last_modified_by = None
+            else:
+                self.last_modified_by = None
         else:
             # Defaults if config is None
             self.access_control = None
@@ -192,7 +201,7 @@ class FirewallRule(ZscalerObject):
             self.exclude_src_countries = False
             self.predefined = False
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """

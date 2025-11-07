@@ -14,13 +14,14 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 import time
-
 from zscaler.request_executor import RequestExecutor
 from zscaler.utils import chunker
 from zscaler.api_client import APIClient
 from zscaler.zia.models.urlcategory import URLCategory
 from zscaler.utils import format_url
+from zscaler.types import APIResult
 
 
 class URLCategoriesAPI(APIClient):
@@ -30,14 +31,14 @@ class URLCategoriesAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
     def list_categories(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[List[URLCategory]]:
         """
         Returns information on URL categories.
 
@@ -45,7 +46,6 @@ class URLCategoriesAPI(APIClient):
             query_params (dict):
                 Map of query parameters for the request.
 
-                ``[query_params.search]`` {str}: Search string for filtering results by rule name.
                 ``[query_params.custom_only]`` {bool}: If set to true, gets information on custom URL categories only.
                 ``[query_params.include_only_url_keyword_counts]`` {bool}: By default this parameter is set to false.
 
@@ -53,14 +53,17 @@ class URLCategoriesAPI(APIClient):
             tuple: A tuple containing (list of url categories instances, Response, error)
 
         Examples:
-            >>> category_list, _, err = client.zia.url_categories.list_categories(
-            ... query_params={'search': 'CategoryExample01')
+            >>> category_list, _, err = client.zia.url_categories.list_categories()
             ... if err:
             ...     print(f"Error listing url categories: {err}")
             ...     return
             ... print(f"Total url categories found: {len(category_list)}")
             ... for url in category_list:
             ...     print(url.as_dict())
+
+        Examples:
+            >>> for categories in client.zia.url_categories.list_categories(query_params={'custom_only': True, }):
+            ...     print(categories)
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -98,7 +101,7 @@ class URLCategoriesAPI(APIClient):
 
         return (results, response, None)
 
-    def get_category(self, category_id: str) -> tuple:
+    def get_category(self, category_id: str) -> APIResult[URLCategory]:
         """
         Returns URL category information for the provided category.
 
@@ -143,7 +146,13 @@ class URLCategoriesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_url_category(self, super_category: str, urls: list, configured_name: str = None, **kwargs) -> tuple:
+    def add_url_category(
+        self,
+        super_category: str,
+        urls: Optional[List[str]] = None,
+        configured_name: Optional[str] = None,
+        **kwargs
+    ) -> APIResult[URLCategory]:
         """
         Adds a new custom URL category.
 
@@ -220,11 +229,6 @@ class URLCategoriesAPI(APIClient):
         """
         )
 
-        if not super_category:
-            raise ValueError("`super_category` is required.")
-        if not urls:
-            raise ValueError("`urls` cannot be empty.")
-
         custom_category = kwargs.pop("custom_category", False)
 
         payload = {
@@ -232,6 +236,7 @@ class URLCategoriesAPI(APIClient):
             "super_category": super_category,
             "urls": urls,
             "custom_category": custom_category,
+            "configured_name": configured_name,
         }
 
         if custom_category:
@@ -260,7 +265,7 @@ class URLCategoriesAPI(APIClient):
 
         return (result, response, None)
 
-    def add_tld_category(self, configured_name: str, tlds: list, **kwargs) -> tuple:
+    def add_tld_category(self, configured_name: str, tlds: List[str], **kwargs) -> APIResult[URLCategory]:
         """
         Adds a new custom TLD category.
 
@@ -334,29 +339,55 @@ class URLCategoriesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_url_category(self, category_id: str, **kwargs) -> tuple:
+    def update_url_category(self, category_id: str, action: Optional[str] = None, **kwargs) -> APIResult[URLCategory]:
         """
         Updates a URL category.
+
+        This method supports two update modes with different behaviors:
+
+        1. **Full Update** (action=None): Replaces all URLs with the provided list
+
+           - Any URLs not included in the request will be removed from the category
+           - This is equivalent to completely replacing the URL list
+           - Use this when you want to set the exact list of URLs for the category
+
+        2. **Incremental Update** (action specified): Adds or removes specific URLs while preserving existing ones
+
+           - `ADD_TO_LIST`: Adds new URLs to the existing list (preserves all current URLs)
+           - `REMOVE_FROM_LIST`: Removes specified URLs from the existing list (preserves other URLs)
+           - Use this when you want to modify the existing URL list without affecting other URLs
+
+        **Note**: For incremental URL operations, you may also use the specialized functions:
+
+        - :meth:`add_urls_to_category` - Convenience method for adding URLs (equivalent to action="ADD_TO_LIST")
+        - :meth:`delete_urls_from_category` - Convenience method for removing URLs (equivalent to action="REMOVE_FROM_LIST")
 
         Args:
             category_id (str):
                 The unique identifier of the URL category.
+            action (str, optional):
+                The action to perform for incremental updates.
+                - `ADD_TO_LIST`: Add URLs to the category (preserves existing URLs)
+                - `REMOVE_FROM_LIST`: Remove URLs from the category (preserves existing URLs)
+                - None: Perform full update (replaces all URLs with provided list)
             **kwargs:
                 Optional keyword args.
 
         Keyword Args:
-            name (str):
+            configured_name (str):
                 The name of the URL category.
             urls (list):
-                Custom URLs to add to a URL category.
+                Custom URLs to add/remove/replace in the URL category.
+                - For full updates: This list replaces all existing URLs
+                - For incremental updates: This list is added to or removed from existing URLs
             db_categorized_urls (list):
                 URLs entered will be covered by policies that reference the parent category, in addition to this one.
             description (str):
                 Description of the category.
             ip_ranges (list):
-                Custom IP addpress ranges associated to a URL category. This feature must be enabled on your tenancy.
+                Custom IP address ranges associated to a URL category. This feature must be enabled on your tenancy.
             ip_ranges_retaining_parent_category (list):
-                The retaining parent custom IP addess ranges associated to a URL category.
+                The retaining parent custom IP address ranges associated to a URL category.
             keywords (list):
                 Custom keywords associated to a URL category.
             keywords_retaining_parent_category (list):
@@ -366,27 +397,68 @@ class URLCategoriesAPI(APIClient):
             :obj:`Tuple`: The updated url category resource record.
 
         Examples:
-            Update the name of a category:
+            Full update - replace all URLs:
 
             >>> update_category, _, error = client.zia.url_categories.update_url_category(
             ...     category_id="EDUCATION",
-            ...     configured_name=f"UpdateCategory_{random.randint(1000, 10000)}",
-            ...     description="University",
-            ...     type="TLD_CATEGORY",
-            ...     urls=['.co.uk'],
+            ...     configured_name="Updated Education Category",
+            ...     description="University websites",
+            ...     urls=['.edu', 'harvard.edu', 'mit.edu'],
             ... )
-            ... if error:
+            >>> if error:
             ...     print(f"Error updating url category: {error}")
             ...     return
             ... print(f"url category updated successfully: {update_category.as_dict()}")
+
+            Incremental update - add URLs to existing list:
+
+            >>> update_category, _, error = client.zia.url_categories.update_url_category(
+            ...     category_id="CUSTOM_01",
+            ...     action="ADD_TO_LIST",
+            ...     urls=['new-site1.com', 'new-site2.com'],
+            ... )
+            >>> if error:
+            ...     print(f"Error adding URLs to category: {error}")
+            ...     return
+            ... print(f"URLs added successfully: {update_category.as_dict()}")
+
+            Incremental update - remove URLs from existing list:
+
+            >>> update_category, _, error = client.zia.url_categories.update_url_category(
+            ...     category_id="CUSTOM_01",
+            ...     action="REMOVE_FROM_LIST",
+            ...     urls=['old-site1.com', 'old-site2.com'],
+            ... )
+            >>> if error:
+            ...     print(f"Error removing URLs from category: {error}")
+            ...     return
+            ... print(f"URLs removed successfully: {update_category.as_dict()}")
+
+            Alternative using specialized functions:
+
+            Equivalent to action="ADD_TO_LIST"
+
+            >>> update_category, _, error = client.zia.url_categories.add_urls_to_category(
+            ...     category_id="CUSTOM_01",
+            ...     urls=['new-site.com'],
+            ... )
+
+            Equivalent to action="REMOVE_FROM_LIST"
+
+            >>> update_category, _, error = client.zia.url_categories.delete_urls_from_category(
+            ...     category_id="CUSTOM_01",
+            ...     urls=['old-site.com'],
+            ... )
         """
         http_method = "put".upper()
-        api_url = format_url(
-            f"""
-            {self._zia_base_endpoint}
-            /urlCategories/{category_id}
-        """
-        )
+
+        base_url = f"{self._zia_base_endpoint}/urlCategories/{category_id}"
+        if action:
+            if action not in ["ADD_TO_LIST", "REMOVE_FROM_LIST"]:
+                raise ValueError("action must be either 'ADD_TO_LIST' or 'REMOVE_FROM_LIST'")
+            api_url = format_url(f"{base_url}?action={action}")
+        else:
+            api_url = format_url(base_url)
 
         body = kwargs
 
@@ -409,7 +481,7 @@ class URLCategoriesAPI(APIClient):
 
         return (result, response, None)
 
-    def add_urls_to_category(self, category_id: str, **kwargs) -> tuple:
+    def add_urls_to_category(self, category_id: str, **kwargs) -> APIResult[URLCategory]:
         """
         Adds URLS to a URL category.
 
@@ -459,7 +531,7 @@ class URLCategoriesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_urls_from_category(self, category_id: str, **kwargs) -> tuple:
+    def delete_urls_from_category(self, category_id: str, **kwargs) -> APIResult[URLCategory]:
         """
         Deletes URLS from a URL category.
 
@@ -512,7 +584,7 @@ class URLCategoriesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_category(self, category_id: str) -> tuple:
+    def delete_category(self, category_id: str) -> APIResult[None]:
         """
         Deletes the specified URL category.
 
@@ -561,8 +633,13 @@ class URLCategoriesAPI(APIClient):
             :obj:`Tuple`: A list of URL category reports.
 
         Examples:
-            >>> results = client.zia.url_categories.lookup(urls=["google.com"])
-            ... print(results)
+            >>> results, error = client.zia.url_categories.lookup(urls=["google.com, acme.com])
+            >>> if error:
+            ...     print(f"Error during URL lookup: {error}")
+            ...     return
+            ... print("URL Lookup Results:")
+            ... for entry in results:
+            ...     print(entry)
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -574,18 +651,18 @@ class URLCategoriesAPI(APIClient):
 
         results = []
         for chunk in chunker(urls, 100):
-            request, error = self._request_executor.create_request(http_method, api_url, chunk, {}, {})
+            request, error = self._request_executor.create_request(http_method, api_url, chunk)
             if error:
-                continue
+                return None, error
 
             response, error = self._request_executor.execute(request)
             if error:
-                continue
+                return None, error
 
             results.extend(response.get_results())
             time.sleep(1)
 
-        return results
+        return results, None
 
     def review_domains_post(self, urls: list) -> list:
         """
@@ -677,7 +754,7 @@ class URLCategoriesAPI(APIClient):
 
         return results
 
-    def get_quota(self) -> tuple:
+    def get_quota(self) -> dict:
         """
         Returns information on URL category quota usage.
 

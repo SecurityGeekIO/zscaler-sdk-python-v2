@@ -6,6 +6,1071 @@ Release Notes
 Zscaler Python SDK Changelog
 ----------------------------
 
+## 1.9.0 (November 3, 2025)
+
+### Notes
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+### New ZPA Endpoint - Application Server Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /server/summary` Get all the configured application servers Name and IDs
+
+### New ZPA Endpoint - Application Segment Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /application/{applicationId}/mappings` Get the application segment mapping details
+    - Added `DELETE /application/{applicationId}/deleteAppByType` Delete a BA/Inspection and PRA Application
+    - Added `POST /application/{applicationId}/validate` Validate conflicting wildcard domain names. Expect the applicationID to be populated in the case of update
+    - Added `GET /application/configured/count` Returns the count of configured application Segment for the provided customer between the date range passed in request body.
+    - Added `GET /application/count/currentAndMaxLimit` get current Applications count of domains and maxLimit configured for a given customer
+
+### New ZPA Endpoint - App Connector Group
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /appConnectorGroup/summary` Get all the configured App Connector Group id and name.
+
+### New ZPA Endpoint - Branch Connector Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /branchConnector` Get all BranchConnectors configured for a given customer.
+
+### New ZPA Endpoint - Branch Connector Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /branchConnectorGroup/summary` Get all branch connector group id and names configured for a given customer.
+    - Added `GET /branchConnectorGroup` Get all configured Branch Connector Groups.
+
+### New ZPA Endpoint - Browser Protection Profile Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /activeBrowserProtectionProfile` Get the active browser protection profile details for the specified customer.
+    - Added `GET /browserProtectionProfile` Gets all configured browser protection profiles for the specified customer.
+    - Added `PUT /browserProtectionProfile/setActive/{browserProtectionProfileId}` Updates a specified browser protection profile as active for the specified customer.
+
+### New ZPA Endpoint - Customer Config Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /config/isZiaCloudConfigAvailable` Check if zia cloud config for a given customer is available.
+    - Added `GET /config/ziaCloudConfig` Get zia cloud service config for a given customer.
+    - Added `POST /config/ziaCloudConfig` Add or update zia cloud service config for a given customer.
+    - Added `GET /sessionTerminationOnReauth` Get session termination on reauth for a given customer.
+    - Added `PUT /sessionTerminationOnReauth` Add /update boolean value for session termination on reauth.
+
+### New ZPA Endpoint - Customer DR Tool Version Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /customerDRToolVersion` Fetch latest the Customer Support DR Tool Versions sorted by latest filter
+
+### New ZPA Endpoint - Customer Version Profile Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /versionProfiles/{versionProfileId}` Update Version Profile for customer
+
+### New ZPA Endpoint - Cloud Connector Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /cloudConnectorGroup/summary` Get all edge connector group id and names configured for a given customer
+
+### New ZPA Endpoint - Extranet Resource Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /extranetResource/partner` Get all extranet resources
+
+### New ZPA Endpoint - Machine Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /machineGroup/summary` Get all Machine Group Id and Names configured for a given customer
+
+### New ZPA Endpoint - Managed Browser Profile Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /managedBrowserProfile/search` Gets all the managed browser profiles for a customer
+
+### New ZPA Endpoint - Provisioning Key Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /associationType/{associationType}/zcomponent/{zcomponentId}/provisioningKey` get provisioningKey details by zcomponentId for associationType.
+
+### New ZPA Endpoint - OAuth User Code Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `POST /{associationType}/usercodes` Verifies the provided list of user codes for a given component provisioning.
+    - Added `POST /{associationType}/usercodes/status` Adds a new Provisioning Key for the specified customer.
+
+### New ZPA Endpoint - Policy-Set Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /riskScoreValues` Gets values of risk scores for the specified customer.
+    - Added `GET /policySet/rules/policyType/{policyType}/count` For a customer, get count of policy rules for a given policy type. Providing only endtime would give cumulative count till the endTime.Providing both startTime and endtime would give count between that time period.Not Providing startTime and endtime would give overall count.
+    - Added `GET /policySet/rules/policyType/{policyType}/application/{applicationId}` Gets paginated policy rules for the specified policy type by application id
+
+### New ZPA Endpoint - Server Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /serverGroup/summary` Get all Server Group id and names configured for a given customer
+
+### New ZPA Endpoint - Step up Auth Level Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /stepupauthlevel/summary` Get a step up auth levels.
+
+### New ZPA Endpoint - User Portal AUP Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /userportal/aup/{id}` Get user portal aup
+    - Added `PUT /userportal/aup/{id}` Update user portal aup
+    - Added `DELETE /userportal/aup/{id}` Delete user portal aup
+    - Added `GET /userportal/aup` Get all AUPs configured for a given customer
+    - Added `POST /userportal/aup` Add a new aup for a given customer.
+
+### New ZPA Endpoint - ZPN Location Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /location/extranetResource/{zpnErId}`
+    - Added `PUT /location/summary` Get all Location id and names configured for a given customer.
+
+### New ZPA Endpoint - ZPN Location Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /locationGroup/extranetResource/{zpnErId}`
+
+### New ZPA Endpoint - Workload Tag Group Controller
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZPA Endpoints
+    - Added `GET /workloadTagGroup/summary`
+
+### New ZTW Endpoint - Partner Integrations - Public Account Info
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZTW Endpoints
+    - Added `GET /publicCloudInfo` - Retrieves the list of AWS accounts with metadata
+    - Added `POST /publicCloudInfo` - Creates a new AWS account with the provided account and region details.
+    - Added `GET /publicCloudInfo/cloudFormationTemplate` - Retrieves the CloudFormation template URL.
+    - Added `GET /publicCloudInfo/count` - Retrieves the total number of AWS accounts.
+    - Added `POST /publicCloudInfo/generateExternalId` - Creates an external ID for an AWS account.
+    - Added `GET /publicCloudInfo/lite` - Retrieves basic information about the AWS cloud accounts
+    - Added `GET /publicCloudInfo/supportedRegions` - Retrieves a list of AWS regions supported for workload discovery settings (WDS).
+    - Added `GET /publicCloudInfo/{id}` - Retrieves the existing AWS account details based on the provided ID.
+    - Added `PUT /publicCloudInfo/{id}` - Updates the existing AWS account details based on the provided ID.
+    - Added `DELETE /publicCloudInfo/{id}` - Removes a specific AWS account based on the provided ID.
+    - Added `DELETE /publicCloudInfo/{id}/changeState` - Enables or disables a specific AWS account in all regions based on the provided ID.
+
+### New ZTW Endpoint - Partner Integrations - Workload Discovery Service
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZTW Endpoints
+    - Added `GET /discoveryService/workloadDiscoverySettings` - Retrieves the workload discovery service settings.
+    - Added `PUT /discoveryService/{id}/permissions` - Verifies the specified AWS account permissions using the discovery role and external ID.
+
+### New ZTW Endpoint - Partner Integrations - Account Groups
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added the following new ZTW Endpoints
+    - Added `GET /accountGroups` - Retrieves the details of AWS account groups with metadata.
+    - Added `POST /accountGroups` - Creates an AWS account group. You can create a maximum of 128 groups in each organization. 
+    - Added `GET /accountGroups/count` - Retrieves the total number of AWS account groups.
+    - Added `GET /accountGroups/lite` - Retrieves the ID and name of all the AWS account groups.
+    - Added `PUT /accountGroups/{id}` - Updates the existing AWS account group details based on the provided ID.
+    - Added `DELETE /accountGroups/{id}` - Removes a specific AWS account group based on the provided ID.
+
+### Enhancements
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added comprehensive type hints to ~856 API methods across all packages (ZIA, ZPA, ZCC, ZDX, ZTW, ZWA, ZIdentity) enabling IDE autocomplete and intellisense support. Introduced `APIResult[T]` type alias for standardized return type annotations.
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Fixed `check_static_ip` method to correctly return `is_valid=True` when IP is available. The method now properly handles HTTP 200 responses with plain text "SUCCESS" body, ignoring non-JSON response errors that were incorrectly causing the validation to fail. 
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added support for ZPA filtering API format in search parameters. Simple search strings are automatically converted to `name+EQ+<value>` format for exact name matching, while advanced filter formats (e.g., `enabled+EQ+true`) can be provided explicitly. This resolves issues where search terms containing keywords like "Segment" were incorrectly interpreted as filter operands.
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Added automatic `x-partner-id` header injection for all API requests when `partnerId` is provided in the configuration. The header is automatically included in all requests across OneAPI and Legacy clients (ZIA, ZPA, ZTW, ZCC, ZDX, ZWA) when `partnerId` is specified via config dictionary or `ZSCALER_PARTNER_ID` environment variable.
+
+### Bug Fixes:
+
+(`#410 <https://github.com/zscaler/zscaler-sdk-python/pull/410>`_) - Fixed context manager deauthentication for ZTW and ZIA services to only trigger on mutations (POST/PUT/DELETE operations). GET-only sessions no longer invoke unnecessary deauthentication, improving performance and reducing API calls.
+
+## 1.8.5 (October 8, 2025)
+
+### Notes
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+### Security Enhancements:
+
+(`#396 <https://github.com/zscaler/zscaler-sdk-python/pull/396>`_) - Added RSA key strength validation for OAuth JWT authentication. The SDK now enforces a minimum 2048-bit key size for RSA private keys (NIST recommendation), rejecting weak keys with clear error messages.
+
+(`#396 <https://github.com/zscaler/zscaler-sdk-python/pull/396>`_) - Migrated from PyJWT to python-jose for consistency with the Go SDK. This addresses CWE-326 concerns and is transparent to users (API compatible).
+
+* Added comprehensive security documentation (`SECURITY.md`) with JWT library assessment, security best practices, and key management recommendations.
+
+1.8.4 (October 2, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+(`#393 <https://github.com/zscaler/zscaler-sdk-python/pull/393>`_) - Fixed ZIA pagination to use correct API parameter names (`page` and `pageSize` instead of `pageNumber`). Removed forced default page sizes to respect each API's native defaults (ZIA: 100, ZPA: 20). Improved pagination termination logic to stop when partial pages are returned, preventing unnecessary API calls.
+
+(`#393 <https://github.com/zscaler/zscaler-sdk-python/pull/393>`_) - Fixed `check_static_ip()` method to correctly return `True` for available IPs (HTTP 200 "SUCCESS") instead of treating the plain text response as an error. The method now properly validates IP availability by checking the actual HTTP status code.
+
+(`#393 <https://github.com/zscaler/zscaler-sdk-python/pull/393>`_) - Fixed regex escape sequence deprecation warnings in `dlp_dictionary.py` docstrings by using raw strings (`r"""`).
+
+1.8.3 (September 22, 2025)
+---------------------------
+
+### Notes
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+(`#384 <https://github.com/zscaler/zscaler-sdk-python/pull/384>`_) - Fixed ZTW EC Group endpoint misplaced formatting. (`#Issue <https://github.com/zscaler/zscaler-sdk-python/pull/384>`_)
+
+1.8.2 (September 18, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+(`#380 <https://github.com/zscaler/zscaler-sdk-python/pull/380>`_) - Added `.get()` method to `ZscalerObject` base class to support dictionary-like access with default values. This resolves issues where users expected `.get()` method to be available on returned objects from API calls like `list_segments()`.
+
+1.8.1 (September 18, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+
+Bug Fixes
+-----------
+
+(`#378 <https://github.com/zscaler/zscaler-sdk-python/pull/378>`_) - Enhanced `download_disable_reasons` function with support for date range filtering, OS type filtering, and timezone specification. Added automatic date format validation and conversion to ZCC API format (YYYY-MM-DD HH:MM:SS GMT). Extended `zcc_param_mapper` decorator to handle new parameters: `start_date`, `end_date`, and `time_zone`.
+
+(`#378 <https://github.com/zscaler/zscaler-sdk-python/pull/378>`_) - Fixed ZPA pagination issue where subsequent pages used inconsistent page sizes, causing data gaps. Removed automatic pagesize override for ZPA service to let API handle its own default behavior, ensuring consistent pagination throughout all pages.
+
+Enhancements
+--------------
+
+(`#378 <https://github.com/zscaler/zscaler-sdk-python/pull/378>`_) - Added new ZPA model `DesktopPolicyMappingsDTO` and enhanced policy set controllers (v1 and v2) with `device_posture_failure_notification_enabled` and `desktopPolicyMappings` attributes for improved desktop policy management.
+
+1.8.0 (September 12, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+NEW ZIA Endpoints
+^^^^^^^^^^^^^^^^^^^^^^^
+
+(`#370 <https://github.com/zscaler/zscaler-sdk-python/pull/370>`_) - Added the following new ZIA API Endpoints:
+    - Added `GET /virtualZenNodes` Retrieves the ZIA Virtual Service Edge for an organization
+    - Added `GET /virtualZenNodes/{id}` Retrieves the ZIA Virtual Service Edge for an organization based on the specified ID
+    - Added `POST /virtualZenNodes` Adds a ZIA Virtual Service Edge for an organization
+    - Added `PUT /virtualZenNodes/{id}` Updates the ZIA Virtual Service Edge for an organization based on the specified ID
+    - Added `DELETE /virtualZenNodes/{id}` Deletes the ZIA Virtual Service Edge for an organization based on the specified ID
+
+(`#370 <https://github.com/zscaler/zscaler-sdk-python/pull/370>`_)  - Added the following new ZIA API Endpoints:
+    - Added `GET /workloadGroups/{id}` Retrieves the workload group based on the specified ID
+    - Added `POST /workloadGroups` Adds a workload group for an organization
+    - Added `PUT /workloadGroups/{id}` Updates the workload group for an organization based on the specified ID
+    - Added `DELETE /workloadGroups/{id}` Updates the workload group based on the specified ID
+
+(`#370 <https://github.com/zscaler/zscaler-sdk-python/pull/370>`_)  - Added the following new ZIA API Endpoints:
+    - Added `GET /casbTenant/scanInfo` Retrieves the SaaS Security Scan Configuration information
+
+NEW ZPA Endpoints
+^^^^^^^^^^^^^^^^^^^
+
+(`#370 <https://github.com/zscaler/zscaler-sdk-python/pull/370>`_) - Added the following new ZPA API Endpoints:
+    - Added `GET /application/bulkUpdateMultiMatch` Update multimatch feature in multiple application segments.
+    - Added `GET /application/multimatchUnsupportedReferences` Get the unsupported feature references for multimatch for domains.
+
+Bug Fixes
+-----------
+
+(`#370 <https://github.com/zscaler/zscaler-sdk-python/pull/370>`_)  -  Fixed ZIA service deauthentication to only occur for POST/PUT/DELETE requests, not GET requests. This improves efficiency by avoiding unnecessary deauthentication calls for read-only operations.
+
+
+1.7.9 (September 4, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Enhancements
+--------------
+
+* (`#365 <https://github.com/zscaler/zscaler-sdk-python/pull/365>`_) - Enhanced session management for ZIA Legacy client to handle 5-minute idle timeout with proactive session validation and refresh capabilities
+
+Please refer to the (`Developer Guide <https://help.zscaler.com/zia/getting-started-zia-api#CreateSession>`_) for more details.
+
+
+1.7.8 (August 29, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#360 <https://github.com/zscaler/zscaler-sdk-python/pull/360>`_)- Fixed non standard camelCase attribute `surrogateIPEnforcedForKnownBrowsers` in ZIA `location_management` model to ensure proper value parsing during response.
+
+
+1.7.7 (August 27, 2025)
+---------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#360 <https://github.com/zscaler/zscaler-sdk-python/pull/360>`_)- Fixed non standard camelCase attribute `surrogateIPEnforcedForKnownBrowsers` in ZIA `location_management` model to ensure proper value parsing during response.
+
+Enhancements
+--------------
+
+* (`#360 <https://github.com/zscaler/zscaler-sdk-python/pull/360>`_) - Included the following new request parameters in ZIA Cloud Firewall at the `list_rules` function
+    - `rule_name` - Filters rules based on rule names using the specified keywords
+    - `rule_label` - Filters rules based on rule labels using the specified keywords
+    - `rule_order` - Filters rules based on rule order using the specified keywords
+    - `rule_description` - Filters rules based on rule descriptions using the specified keywords
+    - `rule_action` - Filters rules based on rule actions using the specified keywords
+    - `location` - Filters rules based on locations using the specified keywords
+    - `department` - Filters rules based on user departments using the specified keywords
+    - `group` - Filters rules based on user groups using the specified keywords
+    - `user` - Filters rules based on users using the specified keywords
+    - `device` - Filters rules based on devices using the specified keywords
+    - `device_group` - Filters rules based on device groups using the specified keywords
+    - `device_trust_level` - Filters rules based on device trust levels using the specified keywords
+    - `src_ips` - Filters rules based on source IP addresses using the specified keywords
+    - `dest_addresses` - Filters rules based on destination IP addresses using the specified keywords
+    - `src_ip_groups` - Filters rules based on source IP groups using the specified keywords
+    - `dest_ip_groups` - Filters rules based on destination IP groups using the specified keywords
+    - `nw_application` - Filters rules based on network applications using the specified keywords
+    - `nw_services` - Filters rules based on network services using the specified keywords
+    - `dest_ip_categories` - Filters rules based on destination URL categories using the specified keywords
+    - `page` - Specifies the page offset
+    - `page_size` - Specifies the page size. The default size is set to 5,000, if not specified
+
+1.7.6 (August 12, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Enhancements
+--------------
+
+* (`#356 <https://github.com/zscaler/zscaler-sdk-python/pull/356>`_) - Enhanced OAuth token management with improved caching and simplified expiration handling for OneAPI clients:
+  - **Token Caching**: Added optional in-memory token caching with configurable TTL/TTI for improved performance
+  - **Simplified Token Expiration**: Implemented natural token expiration handling using `expires_in` attribute from OAuth responses
+  - **Cache Key Generation**: Unique cache keys based on client configuration to prevent conflicts
+  - **Token Information Monitoring**: Added `get_token_info()` method for real-time token status monitoring
+  - **Legacy Client Compatibility**: Enhanced OAuth client gracefully handles legacy client configurations without affecting existing functionality
+  - **Singleton Pattern**: OAuth instances are shared across requests with the same configuration for optimal resource usage
+  - **Error Handling**: Improved error handling for cache operations and configuration validation
+  - **Security-First Approach**: In-memory caching only, no token persistence to disk, following industry best practices
+  - **Comprehensive Testing**: Added complete test suite (`tests/test_enhanced_oauth_client.py`) with 12 test cases covering all OAuth functionality
+
+Bug Fixes
+-----------
+
+* (`#356 <https://github.com/zscaler/zscaler-sdk-python/pull/356>`_) - Fixed `dlp_engines` attribute within the `ZIA` `dlp_web_rules` model to ensure attribute is correctly parsed during API response.
+
+1.7.5 (August 12, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+New ZIA Endpoint - Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /eusaStatus/latest` Retrieves the End User Subscription Agreement (EUSA) acceptance status
+    - Added `PUT /eusaStatus/{eusaStatusId}` Updates the EUSA status based on the specified status ID
+
+Bug Fixes
+-----------
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Fixed deauthentication URL construction for production cloud to use `https://api.zsapi.net`, and non-production to use `https://api.<cloud>.zsapi.net`. This resolves DNS errors like `api.%7bself.cloud%7d.zsapi.net` during context exit.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Deauthentication is now only triggered after mutating requests (POST/PUT/DELETE). GET-only flows will skip deauth to avoid unnecessary calls.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Treat HTTP 204 as a successful deauthentication response in addition to 200.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Fixed PAC file validation endpoint to send raw data without encoding or escaping, ensuring proper transmission of PAC file content for validation.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Fixed ZCC `get_device_details()` method to handle mixed snake_case/camelCase API responses and return properly populated DeviceDetails object
+
+Enhancements
+--------------
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new `dlpContentLocationsScopes` attribute in the WebDlpRule model used in `/webDlpRules` endpoints
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new `passwordProtected` attribute in the File Type Rules model used in `/fileTypeRules` endpoints  
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new new query parameter `fetchLocations` is available for the `GET /locations/groups` endpoint
+
+
+1.7.4 (August 12, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+New ZIA Endpoint - Activation
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /eusaStatus/latest` Retrieves the End User Subscription Agreement (EUSA) acceptance status
+    - Added `PUT /eusaStatus/{eusaStatusId}` Updates the EUSA status based on the specified status ID
+
+Bug Fixes
+-----------
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Fixed deauthentication URL construction for production cloud to use `https://api.zsapi.net`, and non-production to use `https://api.<cloud>.zsapi.net`. This resolves DNS errors like `api.%7bself.cloud%7d.zsapi.net` during context exit.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Deauthentication is now only triggered after mutating requests (POST/PUT/DELETE). GET-only flows will skip deauth to avoid unnecessary calls.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Treat HTTP 204 as a successful deauthentication response in addition to 200.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Fixed PAC file validation endpoint to send raw data without encoding or escaping, ensuring proper transmission of PAC file content for validation.
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) Fixed ZCC `get_device_details()` method to handle mixed snake_case/camelCase API responses and return properly populated DeviceDetails object
+
+Enhancements
+--------------
+
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new `dlpContentLocationsScopes` attribute in the WebDlpRule model used in `/webDlpRules` endpoints
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new `passwordProtected` attribute in the File Type Rules model used in `/fileTypeRules` endpoints  
+* (`#354 <https://github.com/zscaler/zscaler-sdk-python/pull/354>`_) ZIA: Include a new new query parameter `fetchLocations` is available for the `GET /locations/groups` endpoint
+
+
+1.7.3 (August 6, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Enhancements
+-------------
+
+* (`#345 <https://github.com/zscaler/zscaler-sdk-python/pull/345>`_) - Fixed ZDX models and on demand pagination via `next_offset` parameter
+* (`#345 <https://github.com/zscaler/zscaler-sdk-python/pull/345>`_) - Added new ZDX Endpoint `/snapshot/alert`
+
+
+
+1.7.2 (August 5, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#343 <https://github.com/zscaler/zscaler-sdk-python/pull/343>`_) - Fixed Zidentity pagination support to properly handle API responses with `records` field and pagination metadata
+
+
+1.7.1 (August 5, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#343 <https://github.com/zscaler/zscaler-sdk-python/pull/343>`_) - Fixed Zidentity pagination support to properly handle API responses with `records` field and pagination metadata
+
+1.7.0 (August 2, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+NEW Enhancement - ZIdentity API Support
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_): Zscaler [Zidentity](https://help.zscaler.com/zidentity/what-zidentity) API is now available and is supported by this SDK. See [Documentation](https://zscaler-sdk-python.readthedocs.io/en/latest/?badge=latest) for authentication instructions.
+
+ZIdentity API Client
+^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) - Added the following new ZIdentity API Endpoints:
+    - Added `GET /api-clients` Retrieves a paginated list of API clients.
+    - Added `GET /api-clients/{id}` Retrieves detailed information about a specific API client using its ID.
+    - Added `POST /api-clients` Creates a new API client with authentication settings and assigned roles.
+    - Added `PUT /api-clients/{id}` Updates the existing API client details based on the provided ID.
+    - Added `DELETE /api-clients/{id}` Removes an existing API client from the system.
+    - Added `GET /api-clients/{id}/secrets` Retrieves a list of secrets associated with a specific API client using its ID.
+    - Added `POST /api-clients/{id}/secrets` Creates and associates a new secret with a specified API client ID
+    - Added `DELETE /api-clients/{id}/secrets/{secretId}` Removes a specific secret associated with an API client using the Client ID and secret ID
+
+ZIdentity Groups
+^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) - Added the following new ZIdentity API Endpoints:
+    - Added `GET /groups` Retrieves a paginated list of groups with optional query parameters for pagination and filtering by group name or dynamic group status
+    - Added `GET /groups/{id}` Retrieves detailed information about a specific group using its unique identifier ID
+    - Added `POST /groups` Creates a new group with the specified name and description.
+    - Added `PUT /groups/{id}` Update an existing group based on the provided group ID.
+    - Added `DELETE /groups/{id}` Deletes an existing group based on the provided group ID.
+    - Added `GET /groups/{id}/users` Retrieves the list of users details for a specific group using the group ID.
+    - Added `POST /groups/{id}/users` Adds users to an existing group using the unique identifier ID of the group.
+    - Added `PUT /groups/{id}/users` Replaces the list of users in a specific group using the group ID.
+    - Added `POST /groups/{id}/users/{userId}` Adds a specific user to an existing group using the group ID and the user ID.
+    - Added `DELETE /groups/{id}/users/{userId}` Removes a specific user from an existing group using the group ID and the user ID.
+
+ZIdentity Users
+^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) - Added the following new ZIdentity API Endpoints:
+    - Added `GET /users` Retrieves a list of users with optional query parameters for pagination and filtering.
+    - Added `POST /users` Creates a new user using the provided details.
+    - Added `GET /users/{id}` Retrieves detailed information about a specific user using the provided user ID.
+    - Added `PUT /users/{id}` Updates the details of an existing user based on the provided user ID.
+    - Added `DELETE /users/{id}` Deletes an existing user from the system by the provided user ID.
+    - Added `GET /users/{id}/groups` Retrieves a paginated list of groups associated with a specific user ID.
+
+ZIdentity Entitlements
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) - Added the following new ZIdentity API Endpoints:
+    - Added `GET /users/{id}/admin-entitlements` Retrieves the administrative entitlements for a specific user by their user ID.
+    - Added `GET /users/{id}/service-entitlements` Retrieves service entitlements for a specified user ID.
+
+ZIdentity Resource Servers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) - Added the following new ZIdentity API Endpoints:
+    - Added `GET /resource-servers` Retrieves a paginated list of resource servers with an optional query parameters for pagination.
+    - Added `GET /resource-servers/{id}` Retrieves details about a specific resource server using the server ID
+
+New ZIA Endpoint - Cloud-to-Cloud DLP Incident Receiver
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) Added the following new ZIA API Endpoints:
+    - Added `GET cloudToCloudIR` Retrieves the list of DLP Incident Receivers configured for Cloud-to-Cloud Incident Forwarding
+    - Added `GET cloudToCloudIR/{id}` Retrieves the list of DLP Incident Receivers configured for Cloud-to-Cloud Incident Forwarding
+    - Added `GET cloudToCloudIR/lite` Retrieves the list of DLP Incident Receivers configured for Cloud-to-Cloud DLP Incident Forwarding with a subset of information for each Incident Receiver
+    - Added `GET cloudToCloudIR/count` Retrieves the number of DLP Incident Receivers configured for Cloud-to-Cloud Incident Forwarding
+    - Added `GET cloudToCloudIR/config/{id}/validateDelete` Validates the specified cloud storage configuration (e.g., Amazon S3 bucket configuration) of a Cloud-to-Cloud DLP Incident Receiver
+
+Bug Fixes
+-----------
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) Removed `@staticmethod` from `check_response_for_error` function.
+
+Documentation
+--------------
+
+* (`#341 <https://github.com/zscaler/zscaler-sdk-python/pull/341>`_) Updated README and other documention. Include Sandbox client instantition examples.
+
+## 1.6.0 (July 30, 2025)
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+New ZPA Endpoint - Admin SSO Configuration Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /v2/ssoLoginOptions` Get SSO Login Details
+    - Added `POST /v2/ssoLoginOptions` Updates SSO Options for customer
+
+New ZPA Endpoint - C2C IP Ranges
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `POST /v2/ipRanges/search` Get the IP Range by `page` and `pageSize`
+    - Added `GET /v2/ipRanges` Get All the IP Range
+    - Added `POST /v2/ipRanges` Add new IP Range
+    - Added `GET /v2/ipRanges/{ipRangeId}` Get the IP Range Details
+    - Added `PUT /v2/ipRanges/{ipRangeId}` Update the IP Range Details
+    - Added `DELETE /v2/ipRanges/{ipRangeId}` Delete IP Range
+
+New ZPA Endpoint - API Keys
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /apiKeys` Get all apiKeys details
+    - Added `POST /apiKeys` Create api keys for customer
+    - Added `GET /apiKeys/{id}` Get apiKeys details by ID
+    - Added `PUT /apiKeys/{id}` Update apiKeys by ID
+    - Added `DELETE /apiKeys/{id}` Delete apiKeys
+
+New ZPA Endpoint - Customer Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /v2/associationtype/{type}/domains` Get domains for a customer
+    - Added `POST /v2/associationtype/{type}/domains` Add or update domains for a customer.
+
+New ZPA Endpoint - NPClient
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /vpnConnectedUsers` Get all applications configuired for a given customer
+
+New ZPA Endpoint - Private Cloud Controller Group
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /privateCloudControllerGroup` Get details of all configured Private Cloud Controller Groups
+    - Added `POST /privateCloudControllerGroup` Add a new Private Cloud Controller Groups
+    - Added `GET /privateCloudControllerGroup/{privateCloudControllerGroupId}` Get the Private Cloud Controller Group details for the specified ID
+    - Added `PUT /privateCloudControllerGroup/{privateCloudControllerGroupId}` Update the Private Cloud Controller Group details for the specified ID
+    - Added `DELETE /privateCloudControllerGroup/{privateCloudControllerGroupId}` Delete the Private Cloud Controller Group for the specified ID
+    - Added `DELETE /privateCloudControllerGroup/summary` Get all the configured Private Cloud Controller Group ID and Name
+
+New ZPA Endpoint - Private Cloud Controller Group
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /privateCloudController` Get all the configured Private Cloud Controller details
+    - Added `PUT /privateCloudController/{privateCloudControllerGroupId}/restart` Trigger restart of the Private Cloud Controller
+    - Added `GET /privateCloudController/{privateCloudControllerId}` Gets the Private Cloud Controller details for the specified ID.
+    - Added `PUT /privateCloudController/{privateCloudControllerId}` Updates the Private Cloud Controller for the specified ID
+    - Added `DELETE /privateCloudController/{privateCloudControllerId}` Delete the Private Cloud Controller for the specified ID
+
+New ZPA Endpoint - User Portal Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /userPortal` Get all configured User Portals
+    - Added `GET /userPortal/{id}` Get User Portal for the specified ID
+    - Added `PUT /userPortal/{Id}` Update User Portal for the specified ID
+    - Added `POST /userPortal` Add a new User Portal
+    - Added `DELETE /userPortal/{Id}` Delete a User Portal
+
+New ZPA Endpoint - User Portal Link Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /userPortalLink` Get all configured User Portal Links
+    - Added `GET /userPortalLink/{id}` Get User Portal Link for the specified ID
+    - Added `GET /userPortalLink/userPortal/{portalId}` Get User Portal Link for a given portal
+    - Added `PUT /userPortalLink/{Id}` Update User Portal Link for the specified ID
+    - Added `POST /userPortalLink` Add a new User Portal Link
+    - Added `POST /userPortalLink/bulk` Add list of User Portal Link
+    - Added `DELETE /userPortalLink/{Id}` Delete a User Portal Link for the specified ID
+
+New ZPA Endpoint - Z-Path Config Override Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#338 <https://github.com/zscaler/zscaler-sdk-python/pull/338>`_) Added the following new ZPA API Endpoints:
+    - Added `GET /configOverrides/{id}` Get config-override details by configId
+    - Added `GET /configOverrides` Get all config-override details
+    - Added `PUT /configOverrides/{id}` Update config-override for the specified ID
+    - Added `POST /configOverrides` Create config-override
+
+1.5.9 (July 17, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#335 <https://github.com/zscaler/zscaler-sdk-python/pull/335>`_) - Fixed ZIA functions `add_role` and `update_role` in the `admin_roles` package to preserve uppercase keys in `feature_permissions` attribute as required by the API.
+* (`#335 <https://github.com/zscaler/zscaler-sdk-python/pull/335>`_) - Fixed ZIA function `add_admin_user` and `update_admin_user` in the `admin_users` package to properly parse the attributes `scope_entity_ids`
+* (`#335 <https://github.com/zscaler/zscaler-sdk-python/pull/335>`_) - Fixed OneAPI client context manager to properly deauthenticate Zscaler sessions when using legacy clients, ensuring staged configurations are activated upon exit.
+* (`#335 <https://github.com/zscaler/zscaler-sdk-python/pull/335>`_) - Enhanced OneAPI client context manager to properly deauthenticate Zscaler sessions for both `ZIA` and `ZTW` services. The deauthentication now includes bearer tokens and uses the correct service-specific endpoints (`/zia/api/v1/authenticatedSession` for `ZIA` and `/ztw/api/v1/auth` for `ZTW`), ensuring staged configurations are activated upon context manager exit.
+
+1.5.8 (July 11, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#327 <https://github.com/zscaler/zscaler-sdk-python/pull/327>`_) - Fixed `bulk_update` function in `shadow_it_report` package to gracefully handle `204 No Content` responses returned by the ZIA API. The function now returns an empty dictionary `{}` instead of raising an error when no response body is present, ensuring consistency with other update methods across the SDK.
+
+1.5.7 (July 10, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#325 <https://github.com/zscaler/zscaler-sdk-python/pull/325>`_) - Fixed `oneapi_response` pagination engine to support `shadow_it_report` custom pagination parameters and prevent backwards pagination retrieval when invoking `resp.next()`.
+
+1.5.6 (July 9, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#323 <https://github.com/zscaler/zscaler-sdk-python/pull/323>`_) - Fixed `shadow_it_report` `bulk_update` function and added examples.
+
+1.5.5 (July 9, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#321 <https://github.com/zscaler/zscaler-sdk-python/pull/321>`_) - Added ZIA `shadow_it_report` specific pagination parameters `page_number` and `limit`. These parameters are specific to the Shadow IT endpoints.
+
+1.5.4 (July 3, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#317 <https://github.com/zscaler/zscaler-sdk-python/pull/317>`_) - Fixed `get_pac_file` response parsing and examples in the ZIA `pac_files` package.
+
+1.5.3 (June 25, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Enhancements
+------------
+
+* (`#314 <https://github.com/zscaler/zscaler-sdk-python/pull/314>`_) - Enhanced ZIA URL Categories ``update_url_category`` function to support incremental updates via optional ``action`` parameter. Users can now perform full updates (replace all URLs) or incremental updates (add/remove specific URLs) using a single method while maintaining backward compatibility with existing specialized functions.
+
+Bug Fixes
+---------
+
+* (`#314 <https://github.com/zscaler/zscaler-sdk-python/pull/314>`_) -
+
+1.5.2 (June 23, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#312 <https://github.com/zscaler/zscaler-sdk-python/pull/312>`_) - Refactored ZIA Cloud Firewall Rules client to assign `state` from `enabled` directly on request body for improved clarity and maintainability.
+
+
+1.5.1 (June 23, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#312 <https://github.com/zscaler/zscaler-sdk-python/pull/312>`_) - Refactored ZIA Cloud Firewall Rules client to assign `state` from `enabled` directly on request body for improved clarity and maintainability.
+* (`#312 <https://github.com/zscaler/zscaler-sdk-python/pull/312>`_) - Removed `url` positional argument from `add_url_category`
+
+1.5.0 (June 18, 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+New ZIA Endpoint - Browser Control Policy
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /browserControlSettings` Retrieves the Browser Control status and the list of configured browsers in the Browser Control policy
+    - Added `PUT /browserControlSettings` Updates the Browser Control settings.
+
+New ZIA Endpoint - SaaS Security API (Casb DLP Rules)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /casbDlpRules` Retrieves the SaaS Security Data at Rest Scanning Data Loss Prevention (DLP) rules based on the specified rule type.
+    - Added `GET /casbDlpRules/{ruleId}` Retrieves the SaaS Security Data at Rest Scanning DLP rule based on the specified ID
+    - Added `GET /casbDlpRules/all` Retrieves all the SaaS Security Data at Rest Scanning DLP rules
+    - Added `POST /casbDlpRules` Adds a new SaaS Security Data at Rest Scanning DLP rule
+    - Added `PUT /casbDlpRules/{ruleId}` Updates the SaaS Security Data at Rest Scanning DLP rule based on the specified ID
+    - Added `DELETE /casbDlpRules/{ruleId}` Deletes the SaaS Security Data at Rest Scanning DLP rule based on the specified ID
+
+New ZIA Endpoint - SaaS Security API (Casb Malware Rules)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /casbMalwareRules` Retrieves the SaaS Security Data at Rest Scanning Malware Detection rules based on the specified rule type.
+    - Added `GET /casbMalwareRules/{ruleId}` Retrieves the SaaS Security Data at Rest Scanning Malware Detection rule based on the specified ID
+    - Added `GET /casbMalwareRules/all` Retrieves all the SaaS Security Data at Rest Scanning Malware Detection rules
+    - Added `POST /casbMalwareRules` Adds a new SaaS Security Data at Rest Scanning Malware Detection rule.
+    - Added `PUT /casbMalwareRules/{ruleId}` Updates the SaaS Security Data at Rest Scanning Malware Detection rule based on the specified ID
+    - Added `DELETE /casbMalwareRules/{ruleId}` Deletes the SaaS Security Data at Rest Scanning Malware Detection rule based on the specified ID
+
+New ZIA Endpoint - SaaS Security API
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) Added the following new ZIA API Endpoints:
+    - Added `GET /domainProfiles/lite` Retrieves the domain profile summary.
+    - Added `GET /quarantineTombstoneTemplate/lite` Retrieves the templates for the tombstone file created when a file is quarantined
+    - Added `GET /casbEmailLabel/lite` Retrieves the email labels generated for the SaaS Security API policies in a user's email account
+    - Added `GET /casbTenant/{tenantId}/tags/policy` Retrieves the tags used in the policy rules associated with a tenant, based on the tenant ID.
+    - Added `GET /casbTenant/lite` Retrieves information about the SaaS application tenant
+
+Enhancements
+--------------
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) - Added support for rateLimit.`maxRetrySeconds` in OneAPI client config to cap retry wait duration when encountering rate-limiting (HTTP 429). Raises zscaler.RetryTooLong if exceeded (`Issue #303 <https://github.com/zscaler/zscaler-sdk-python/issues/303>`_). This enhancement addresses API limitations with the ZCC endpoints below due to daily hard limits:
+  - `/downloadDevices`
+  - `/downloadServiceStatus`
+
+Bug Fixes
+-----------
+
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) - Fixed JSON serialization for the method `lookup` in the ZIA package to ensure consistency on payload processing between Legacy client path and OneAPI.
+* (`#309 <https://github.com/zscaler/zscaler-sdk-python/pull/309>`_) - Fixed ZDX `devices` model to address dictionary processing.
+
+1.4.4 (June, 5 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+New ZIA Endpoint - Virtual ZEN Clusters
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#299 <https://github.com/zscaler/zscaler-sdk-python/pull/299>`_) - Added the following new ZIA API Endpoints:
+    - Added `GET /virtualZenClusters` Retrieves a list of ZIA Virtual Service Edge clusters.
+    - Added `GET /virtualZenClusters/{cluster_id}` Retrieves the Virtual Service Edge cluster based on the specified ID
+    - Added `POST /virtualZenClusters` Adds a new Virtual Service Edge cluster. 
+    - Added `PUT /virtualZenClusters/{cluster_id}` Updates the Virtual Service Edge cluster based on the specified ID
+    - Added `DELETE /virtualZenClusters/{cluster_id}` Deletes the Virtual Service Edge cluster based on the specified ID
+
+New ZIA Endpoint - Alert Subscription
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#299 <https://github.com/zscaler/zscaler-sdk-python/pull/299>`_) - Added the following new ZIA API Endpoints:
+    - Added `DELETE /alertSubscriptions/{subscription_id}` Deletes the Alert Subscription based on the specified ID
+
+Documentation
+^^^^^^^^^^^^^^
+
+* (`#299 <https://github.com/zscaler/zscaler-sdk-python/pull/299>`_) - Fixed and added several documentations and included examples.
+
+1.4.3 (June, 3 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Enhancements
+-------------
+
+* (`#296 <https://github.com/zscaler/zscaler-sdk-python/pull/296>`_) - Added the following new functions in the ZPA `policies` package: `add_browser_protection_rule_v2` and `update_browser_protection_rule_v2` to support `CLIENTLESS_SESSION_PROTECTION_POLICY` policy type for Browser Protection Rule configuration.
+* (`#296 <https://github.com/zscaler/zscaler-sdk-python/pull/296>`_) - Added the following new `object_type` `USER_PORTAL` in the ZPA conditions template `_create_conditions_v2` to support `CLIENTLESS_SESSION_PROTECTION_POLICY` policy type for Browser Protection Rule configuration.
+* (`#296 <https://github.com/zscaler/zscaler-sdk-python/pull/296>`_) - Fixed `update_segment()` behavior in all ZPA Application Segment client to ensure that port fields (`tcpPortRange`, `udpPortRange`, `tcpPortRanges`, `udpPortRanges`) are properly cleared when omitted. Previously, omitting these fields during update would leave existing port configurations intact instead of removing them.
+
+1.4.2 (May, 29 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#294 <https://github.com/zscaler/zscaler-sdk-python/pull/294>`_) - Fixed ZIA `cloud_firewall_rules` model `nw_services` attribute
+* (`#294 <https://github.com/zscaler/zscaler-sdk-python/pull/294>`_) - Fixed ZPA `cbi_certficate` pem model attribute
+* (`#294 <https://github.com/zscaler/zscaler-sdk-python/pull/294>`_) - Fixed an issue where SDK logging configuration interfered with user-defined loggers. The SDK no longer overrides global logging behavior or disables logs for external modules.
+
+1.4.1 (May, 27 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Bug Fixes
+-----------
+
+* (`#292 <https://github.com/zscaler/zscaler-sdk-python/pull/292>`_) - Fixed ZPA `application_segment` model missing attribute `passive_health_enabled`
+* (`#292 <https://github.com/zscaler/zscaler-sdk-python/pull/292>`_) - Added missing ZIA attribute `nw_services` to `reformat_params` list
+
+1.4.0 (May, 22 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+Zscaler OneAPI Support for Cloud & Branch Connector API
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_): Cloud & Branch Connector API are now supported via (`OneAPI <https://help.zscaler.com/zidentity/what-zidentity>`_) Oauth2 authentication support through (`Zidentity <https://help.zscaler.com/zidentity/what-zidentity>`_)
+
+ZPA Application Segment Provision
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added the following new ZPA API Endpoints:
+    - Added `POST /provision` Provision a new application for a given customer by creating all related objects if necessary
+
+ZPA Application Segment Weighted Load Balancer
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added the following new ZPA API Endpoints:
+    - Added `GET /weightedLbConfig` Get Weighted Load Balancer Config for AppSegment
+    - Added `PUT /weightedLbConfig` Update Weighted Load Balancer Config for AppSegment
+
+ZPA Policy-Set-Controller Condition - New Object Type
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added the following new `object_types` to function `_create_conditions_v2` in the `policies` package: `CHROME_ENTERPRISE` and `CHROME_POSTURE_PROFILE`
+
+Zscaler Client Connector (Legacy) New Rate Limiting Headers
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Enhanced `LegacyZCCClientHelper` rate limiting logic with new headers for more accurate retry-calculations.
+  - `X-Rate-Limit-Retry-After-Seconds` - This header is only returned when rate limit for `/downloadDevices` and `downloadServiceStatus` is reached. 
+  - The endpoint handler `/downloadDevices` and `downloadServiceStatus` has a rate limit of 3 calls per day.
+  - `X-Rate-Limit-Remaining` - This header is returned for all other endpoints. ZCC endpoints called from a specific IP address are subjected to a rate limit of 100 calls per hour. See (`Zscaler Client Connector API <https://help.zscaler.com/oneapi/understanding-rate-limiting>`_)
+
+Bug Fixes:
+---------------
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Fixed ZCC functions `remove_devices` and `force_remove_devices` to use custom decorator `zcc_param_mapper` for `os_type` attribute
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Removed incorrect validation from ZIA `url_categories` function `add_url_category` - [Issue #284](https://github.com/zscaler/zscaler-sdk-python/issues/284)
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Fixed ZPA `application_segment_pra` model attribute  `common_apps_dto`.
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Fixed ZPA resources `add_privileged_credential_rule_v2`, and `update_privileged_credential_rule_v2` 
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Fixed ZPA Application segment v2 Port formatting issue: [Issue #288](https://github.com/zscaler/zscaler-sdk-python/issues/288)
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added new ZPA attribute models to support `extranet` features across `server_groups` and `application_segments`
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added pre-check on all ZPA  `application_segment` resources to prevent port overlap configuration.
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Added additional `CLIENT_TYPE` validation within the ZPA policy functions `add_redirection_rule_v2` and `update_redirection_rule_v2`
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Enhanced `_create_conditions_v2` function used on ZPA Policy v2 condition block.
+
+Internal Enhancements
+-----------------------
+
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Enhanced `check_response_for_error` function to parse and display API error messages more clearly.
+* (`#287 <https://github.com/zscaler/zscaler-sdk-python/pull/287>`_) - Consolidated all application segment resource models into a single model shared across all Application Segment package resources.
+
+1.3.0 (May, 12 2025)
+-------------------------
+
+Notes
+-----
+
+- Python Versions: **v3.8, v3.9, v3.10, v3.11**
+
+ZPA Administrator Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added the following new ZPA API Endpoints:
+    - Added `GET /administrators` Retrieves a list of administrators in a tenant. A maximum of 200 administrators are returned per request.
+    - Added `GET /administrators/{admin_id}` Retrieves administrator details for a specific `{admin_id}`
+    - Added `POST /administrators` Create an local administrator account
+    - Added `PUT /administrators/{admin_id}` Update a local administrator account for a specific `{admin_id}`
+    - Added `DELETE /administrators/{admin_id}` Delete a local administrator account for a specific `{admin_id}`
+
+ZPA Role Controller
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added the following new ZPA API Endpoints:
+    - Added `GET /permissionGroups` Retrieves all the default permission groups.
+    - Added `GET /roles` Retrieves a list of all configured roles in a tenant.
+    - Added `GET /roles/{admin_id}` Retrieves a role details for a specific `{role_id}`
+    - Added `POST /roles` Adds a new role for a tenant.
+    - Added `PUT /roles/{admin_id}` Update a role for a specific `{role_id}`
+    - Added `DELETE /roles/{role_id}` Delete a role for a specific `{role_id}`
+
+ZPA Enrollment Certificate 
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added the following new ZPA API Endpoints:
+    - Added `POST /enrollmentCert/csr/generate` Creates a CSR for a new enrollment Certificate
+    - Added `POST /enrollmentCert/selfsigned/generate` Creates a self signed Enrollment Certificate
+    - Added `POST /enrollmentCert` Creates a enrollment Certificate
+    - Added `PUT /enrollmentCert/{cert_id}` Update an existing enrollment Certificate
+    - Added `DELETE /enrollmentCert/{cert_id}` Delete an existing enrollment Certificate
+
+ZPA SAML Attribute Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added the following new ZPA API Endpoints:
+    - Added `POST /samlAttribute` Adds a new `SamlAttribute` for a given tenant
+    - Added `PUT /samlAttribute/{attr_id}` Update an existing `SamlAttribute` for a given tenant
+    - Added `DELETE /samlAttribute/{attr_id}` Delete an existing `SamlAttribute` for a given tenant
+
+ZPA Client-Settings Controller
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added the following new ZPA API Endpoints:
+    - Added `GET /clientSetting` Retrieves `clientSetting` details. `ClientCertType` defaults to `CLIENT_CONNECTOR`
+    - Added `POST /clientSetting` Create or update `clientSetting` for a customer. `ClientCertType` defaults to `CLIENT_CONNECTOR`
+    - Added `DELETE /clientSetting` Delete an existing `clientSetting`. `ClientCertType` defaults to `CLIENT_CONNECTOR`
+    - Added `GET /clientSetting/all` Retrieves all `clientSetting` details.
+
+Bug Fixes
+----------
+
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Fixed `username` parameter in the ZCC `devices` model for the correct non-standard `snake_case` vs `cameCase` format.
+* (`#280 <https://github.com/zscaler/zscaler-sdk-python/pull/280>`_) - Added missing `user_risk_score_levels` and `source_ip_groups` attributes to `dlp_web_rules`
+
 1.2.4 (May, 9 2025)
 -----------------------------
 
@@ -212,7 +1277,7 @@ ZIA Proxies
     - Added `DELETE /dedicatedIPGateways/lite` Retrieves a list of dedicated IP gateways
 
 ZIA FTP Settings
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
 
 (`#267 <https://github.com/zscaler/zscaler-sdk-python/pull/267>`_) - Added the following new ZIA API Endpoints:
     - Added `GET /ftpSettings` Retrieves the FTP Control status and the list of URL categories for which FTP is allowed.
@@ -456,7 +1521,7 @@ ZIA Remote Assistance Support
 
 (`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -787,7 +1852,7 @@ ZIA Remote Assistance Support
 
 (`#261 <https://github.com/zscaler/zscaler-sdk-python/pull/261>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1118,7 +2183,7 @@ ZIA Remote Assistance Support
 
 (`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1197,7 +2262,7 @@ ZPA Credential Pool (New)
 ZWA - Zscaler Workflow Automation (NEW)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-(`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added new ZWA endpoint:
+(`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Added new ZWA endpoint:
   - Added `GET /dlp/v1/incidents/transactions/{transactionId}` Gets the list of all DLP incidents associated with the transaction ID
   - Added `GET /dlp/v1/incidents/{dlpIncidentId}` Gets the DLP incident details based on the incident ID.
   - Added `DELETE /dlp/v1/incidents/{dlpIncidentId}` Deletes the DLP incident for the specified incident ID.
@@ -1213,13 +2278,13 @@ ZWA - Zscaler Workflow Automation (NEW)
 
 Cloud & Branch Connector - OneAPI Support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Cloud & Branch Connector package is now compatible with OneAPI and Legacy API framework. Please refer to README for details.
-(`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Cloud & Branch Connector package has been renamed from `zcon` to `ztw`
+(`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Cloud & Branch Connector package is now compatible with OneAPI and Legacy API framework. Please refer to README for details.
+(`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Cloud & Branch Connector package has been renamed from `zcon` to `ztw`
 
 ZTW Policy Management
 ^^^^^^^^^^^^^^^^^^^^^^^
 
-(`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZTW API Endpoints:
+(`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Added the following new ZTW API Endpoints:
     - Added `GET /ecRules/ecRdr` Retrieves the list of traffic forwarding rules.
     - Added `PUT /ecRules/ecRdr/{ruleId}` Updates a traffic forwarding rule configuration based on the specified ID.
     - Added `POST /ecRules/ecRdr` Creates a new traffic forwarding rule.
@@ -1228,7 +2293,7 @@ ZTW Policy Management
 ZTW Policy Resources
 ^^^^^^^^^^^^^^^^^^^^^
 
-(`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZTW API Endpoints:
+(`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Added the following new ZTW API Endpoints:
     - Added `GET /ipSourceGroups` Retrieves the list of source IP groups.
     - Added `GET /ipSourceGroups/lite` Retrieves the list of source IP groups. This request retrieves basic information about the source IP groups, such as name and ID. For extensive details, use the GET /ipSourceGroups request.
     - Added `POST /ipSourceGroups` Adds a new custom source IP group.
@@ -1449,7 +2514,7 @@ ZIA Remote Assistance Support
 
 (`#260 <https://github.com/zscaler/zscaler-sdk-python/pull/260>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1780,7 +2845,7 @@ ZIA Remote Assistance Support
 
 (`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -2111,7 +3176,7 @@ ZIA Remote Assistance Support
 
 (`#259 <https://github.com/zscaler/zscaler-sdk-python/pull/259>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -2442,7 +3507,7 @@ ZIA Remote Assistance Support
 
 (`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -2773,7 +3838,7 @@ ZIA Remote Assistance Support
 
 (`#258 <https://github.com/zscaler/zscaler-sdk-python/pull/258>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3104,7 +4169,7 @@ ZIA Remote Assistance Support
 
 (`#257 <https://github.com/zscaler/zscaler-sdk-python/pull/257>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3435,7 +4500,7 @@ ZIA Remote Assistance Support
 
 (`#256 <https://github.com/zscaler/zscaler-sdk-python/pull/256>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3766,7 +4831,7 @@ ZIA Remote Assistance Support
 
 (`#255 <https://github.com/zscaler/zscaler-sdk-python/pull/255>`_) - Added the following new ZIA API Endpoints:
   - Added `GET /remoteAssistance` to retrieve information about the Remote Assistance option.
-  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization’s ZIA Admin Portal for a specified time period to troubleshoot issues.
+  - Added `PUT /remoteAssistance` to update information about the Remote Assistance option. Using this option, you can allow Zscaler Support to access your organization's ZIA Admin Portal for a specified time period to troubleshoot issues.
 
 ZIA Organization Details
 ^^^^^^^^^^^^^^^^^^^^^^^^^

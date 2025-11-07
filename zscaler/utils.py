@@ -51,7 +51,6 @@ reformat_params = [
     ("excluded_departments", "excludedDepartments"),
     ("excluded_groups", "excludedGroups"),
     ("excluded_users", "excludedUsers"),
-    ("source_ip_groups", "source_ip_groups"),
     ("dest_ip_groups", "destIpGroups"),
     ("dest_ipv6_groups", "destIpv6Groups"),
     ("groups", "groups"),
@@ -62,6 +61,9 @@ reformat_params = [
     ("location_groups", "locationGroups"),
     ("nw_application_groups", "nwApplicationGroups"),
     ("nw_service_groups", "nwServiceGroups"),
+    ("nw_services", "nwServices"),
+    ("source_ip_groups", "source_ip_groups"),
+    ("source_ip_groups", "sourceIpGroups"),
     ("src_ip_groups", "srcIpGroups"),
     ("src_ipv6_groups", "srcIpv6Groups"),
     ("proxy_gateway", "proxyGateway"),
@@ -76,6 +78,19 @@ reformat_params = [
     ("workload_groups", "workloadGroups"),
     ("service_ids", "services"),
     ("bandwidth_class_ids", "bandwidthClasses"),
+    ("virtual_zen_node_ids", "virtualZenNodes"),
+    ("smart_isolation_user_ids", "smartIsolationUsers"),
+    ("smart_isolation_group_ids", "smartIsolationGroups"),
+    ("cloud_app_tenant_ids", "cloudAppTenants"),
+    ("object_type_ids", "objectTypes"),
+    ("bucket_ids", "buckets"),
+    ("included_domain_profile_ids", "includedDomainProfiles"),
+    ("excluded_domain_profile_ids", "excludedDomainProfiles"),
+    ("criteria_domain_profile_ids", "criteriaDomainProfiles"),
+    ("email_recipient_profile_ids", "emailRecipientProfiles"),
+    ("entity_group_ids", "entityGroups"),
+    ("scope_entity_ids", "adminScopeScopeEntities"),
+    ("supported_region_ids", "supportedRegions"),
 ]
 
 
@@ -207,33 +222,6 @@ def add_id_groups(id_groups: list, kwargs: dict, payload: dict):
             payload[entry[1]] = [{"id": param_id} for param_id in kwargs.pop(entry[0])]
     return
 
-
-#### Working function
-# def transform_common_id_fields(id_groups: list, source_dict: dict, target_dict: dict):
-#     """
-#     For each (key, payload_key) in 'id_groups':
-#       - If 'key' is found in source_dict,
-#       - pop that value,
-#       - insert it into target_dict with name 'payload_key',
-#       - converting each item in the list to { "id": int(item) } if it's a string or int.
-
-#     Additional domain logic can be placed here, e.g. for zpa_app_segments or cbi_profile, etc.
-#     """
-#     for (key, payload_key) in id_groups:
-#         if key in source_dict:
-#             value = source_dict.pop(key)
-#             # Example logic: if it's a list, do the ID transform
-#             if isinstance(value, list):
-#                 target_dict[payload_key] = [
-#                     {"id": int(item)} if isinstance(item, (str, int)) else item
-#                     for item in value
-#                 ]
-#             elif isinstance(value, dict) and "id" in value:
-#                 # single dict with ID
-#                 target_dict[payload_key] = {"id": int(value["id"])}
-#     return
-
-
 def transform_common_id_fields(id_groups: list, source_dict: dict, target_dict: dict):
     """
     For each (key, payload_key) in 'id_groups':
@@ -249,17 +237,39 @@ def transform_common_id_fields(id_groups: list, source_dict: dict, target_dict: 
                 final_list = []
                 for item in value:
                     if isinstance(item, (str, int)):
-                        final_list.append({"id": int(item)})
+                        # Try to convert to int, but keep as string if it's not a valid integer
+                        if isinstance(item, str):
+                            try:
+                                final_list.append({"id": int(item)})
+                            except ValueError:
+                                # Keep as string if it's not a valid integer (e.g., 'ihln05ktj07ds')
+                                final_list.append({"id": item})
+                        else:
+                            final_list.append({"id": int(item)})
                     elif isinstance(item, dict) and "id" in item:
                         # Possibly user gave { "id": 123, ... }
-                        item["id"] = int(item["id"])
+                        if isinstance(item["id"], str):
+                            try:
+                                item["id"] = int(item["id"])
+                            except ValueError:
+                                # Keep as string if it's not a valid integer
+                                pass
+                        else:
+                            item["id"] = int(item["id"])
                         final_list.append(item)
                     else:
                         final_list.append(item)
                 target_dict[payload_key] = final_list
             elif isinstance(value, dict) and "id" in value:
                 # single dict with ID
-                value["id"] = int(value["id"])
+                if isinstance(value["id"], str):
+                    try:
+                        value["id"] = int(value["id"])
+                    except ValueError:
+                        # Keep as string if it's not a valid integer
+                        pass
+                else:
+                    value["id"] = int(value["id"])
                 target_dict[payload_key] = value
     return
 
@@ -378,45 +388,6 @@ def pick_version_profile(kwargs: list, payload: list):
         elif version_profile == "new_release":
             payload["versionProfileId"] = 2
 
-
-# class Iterator(APIIterator):
-#     """Iterator class."""
-
-#     page_size = 100
-
-#     def __init__(self, api, path: str = "", **kw):
-#         """Initialize Iterator class."""
-#         super().__init__(api, **kw)
-
-#         self.path = path
-#         self.max_items = kw.pop("max_items", 0)
-#         self.max_pages = kw.pop("max_pages", 0)
-#         self.payload = {}
-#         if kw:
-#             self.payload = {snake_to_camel(key): value for key, value in kw.items()}
-
-#     def _get_page(self) -> None:
-#         """Iterator function to get the page."""
-#         resp = self._api.get(
-#             self.path,
-#             params={**self.payload, "page": self.num_pages + 1},
-#         )
-#         try:
-#             # If we are using ZPA then the API will return records under the
-#             # 'list' key.
-#             self.page = resp.get("list") or []
-#         except AttributeError:
-#             # If the list key doesn't exist then we're likely using ZIA so just
-#             # return the full response.
-#             self.page = resp
-#         finally:
-#             # If we use the default retry-after logic in Restfly then we are
-#             # going to keep seeing 429 messages in stdout. ZIA and ZPA have a
-#             # standard 1 sec rate limit on the API endpoints with pagination so
-#             # we are going to include it here.
-#             time.sleep(1)
-
-
 def calculate_epoch(hours: int):
     current_time = int(time.time())
     past_time = int(current_time - (hours * 3600))
@@ -456,6 +427,7 @@ def zdx_params(func):
             ("score_bucket", "score_bucket"),  # New: str (poor, okay, good)
             ("limit", "limit"),  # New: int
             ("offset", "offset"),  # New: str (API-defined pagination)
+            ("expiry", "expiry"),  # New: int
         ]:
             if key in kwargs:
                 value = kwargs.pop(key)
@@ -695,7 +667,7 @@ def validate_and_convert_times(start_time_str, end_time_str, time_zone_str):
     """
     # Validate time zone
     if time_zone_str not in pytz.all_timezones:
-        raise ValueError(f"Invalid time zone: {time_zone_str}")
+        raise ValueError(f"Invalid time zone. Please visit the following site for reference: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones:{time_zone_str}")
 
     # Convert times
     try:
@@ -783,69 +755,177 @@ def format_url(base_string):
     """
     return "".join([line.strip() for line in base_string.splitlines()])
 
+def validate_and_format_date(date_str: str) -> str:
+    """
+    Validates and formats date string for ZCC API.
+    Accepts various date formats and returns ZCC API format (YYYY-MM-DD HH:MM:SS GMT).
+    
+    Args:
+        date_str (str): Date string in various formats
+        
+    Returns:
+        str: Date in ZCC API format (YYYY-MM-DD HH:MM:SS GMT)
+        
+    Raises:
+        ValueError: If date format is invalid
+    """
+    if not date_str:
+        raise ValueError("Date string cannot be empty")
+    
+    try:
+        # Try to parse the date string
+        parsed_date = parser.parse(date_str)
+        
+        # If no timezone info, assume UTC
+        if parsed_date.tzinfo is None:
+            parsed_date = pytz.UTC.localize(parsed_date)
+        
+        # Convert to ZCC API format: YYYY-MM-DD HH:MM:SS GMT
+        return parsed_date.strftime("%Y-%m-%d %H:%M:%S GMT")
+    except (ValueError, TypeError) as e:
+        raise ValueError(f"Invalid date format: {date_str}. Expected formats: YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, YYYY-MM-DDTHH:MM:SS, etc. Error: {e}")
+
+
+def validate_time_zone(time_zone_str: str) -> str:
+    """
+    Validates time zone string against IANA Time Zone database.
+    
+    Args:
+        time_zone_str (str): IANA time zone string
+        
+    Returns:
+        str: Validated time zone string
+        
+    Raises:
+        ValueError: If time zone is invalid
+    """
+    if not time_zone_str:
+        raise ValueError("Time zone cannot be empty")
+    
+    # Check if it's a valid IANA time zone
+    if time_zone_str not in pytz.all_timezones:
+        raise ValueError(f"Invalid time zone: {time_zone_str}. Please use a valid IANA time zone (e.g., 'America/New_York', 'UTC', 'Europe/London')")
+    
+    return time_zone_str
+
+
 def zcc_param_mapper(func):
     @wraps(func)
     def wrapper(self, *args, **kwargs):
         query_params = kwargs.get("query_params", {}) or {}
+        body = kwargs.copy()
         mapped_params = {}
 
-        # Normalize and map os_types
-        if "os_type" in query_params:
-            os_raw = query_params["os_type"]
-            if isinstance(os_raw, str):
-                os_raw = [os_raw]  # ✅ support single string value
+        # -------------------------------
+        # Detect source of raw inputs
+        # -------------------------------
+        raw_os = (
+            query_params.get("os_type") or
+            query_params.get("os_types") or
+            body.get("os_type") or
+            body.get("os_types")
+        )
 
+        if raw_os:
+            raw_os = [raw_os] if isinstance(raw_os, str) else raw_os
             mapped = [
-                str(zcc_param_map["os"].get(os_type.lower()))
-                for os_type in os_raw
-                if zcc_param_map["os"].get(os_type.lower())
+                str(zcc_param_map["os"].get(os.lower()))
+                for os in raw_os
+                if zcc_param_map["os"].get(os.lower())
             ]
             if not mapped:
-                raise ValueError("Invalid `os_type` provided.")
-            mapped_params["osType"] = ",".join(mapped)
+                raise ValueError("Invalid `os_type` or `os_types` provided.")
+            # Use singular key if original was singular, plural if original was plural
+            if "os_type" in query_params or "os_type" in body:
+                mapped_params["osType"] = ",".join(mapped)
+            else:
+                mapped_params["osTypes"] = ",".join(mapped)
 
-        # Normalize and map os_types
-        if "device_type" in query_params:
-            os_raw = query_params["device_type"]
-            if isinstance(os_raw, str):
-                os_raw = [os_raw]  # ✅ support single string value
+        raw_reg = (
+            query_params.get("registration_type") or
+            query_params.get("registration_types") or
+            body.get("registration_type") or
+            body.get("registration_types")
+        )
 
-            mapped = [
-                str(zcc_param_map["os"].get(os_type.lower()))
-                for os_type in os_raw
-                if zcc_param_map["os"].get(os_type.lower())
-            ]
-            if not mapped:
-                raise ValueError("Invalid `device_type` provided.")
-            mapped_params["deviceType"] = ",".join(mapped)
-
-        # Normalize and map registration_types
-        if "registration_types" in query_params:
-            reg_raw = query_params["registration_types"]
-            if isinstance(reg_raw, str):
-                reg_raw = [reg_raw]
-
+        if raw_reg:
+            raw_reg = [raw_reg] if isinstance(raw_reg, str) else raw_reg
             mapped = [
                 str(zcc_param_map["reg_type"].get(rt.lower()))
-                for rt in reg_raw
+                for rt in raw_reg
                 if zcc_param_map["reg_type"].get(rt.lower())
             ]
             if not mapped:
-                raise ValueError("Invalid `registration_types` provided.")
-            mapped_params["registrationTypes"] = ",".join(mapped)
+                raise ValueError("Invalid `registration_type(s)` provided.")
+            # Use singular key if original was singular, plural if original was plural
+            if "registration_type" in query_params or "registration_type" in body:
+                mapped_params["registrationType"] = ",".join(mapped)
+            else:
+                mapped_params["registrationTypes"] = ",".join(mapped)
 
-        # Drop user-friendly keys
-        query_params.pop("os_types", None)
-        query_params.pop("registration_types", None)
+        # Handle date parameters
+        start_date = (
+            query_params.get("start_date") or
+            query_params.get("startDate") or
+            body.get("start_date") or
+            body.get("startDate")
+        )
+        
+        if start_date:
+            try:
+                mapped_params["startDate"] = validate_and_format_date(start_date)
+            except ValueError as e:
+                raise ValueError(f"Invalid start_date: {e}")
+        
+        end_date = (
+            query_params.get("end_date") or
+            query_params.get("endDate") or
+            body.get("end_date") or
+            body.get("endDate")
+        )
+        
+        if end_date:
+            try:
+                mapped_params["endDate"] = validate_and_format_date(end_date)
+            except ValueError as e:
+                raise ValueError(f"Invalid end_date: {e}")
+        
+        # Handle time zone parameter
+        time_zone = (
+            query_params.get("time_zone") or
+            query_params.get("Time-Zone") or
+            body.get("time_zone") or
+            body.get("Time-Zone")
+        )
+        
+        if time_zone:
+            try:
+                mapped_params["Time-Zone"] = validate_time_zone(time_zone)
+            except ValueError as e:
+                raise ValueError(f"Invalid time_zone: {e}")
 
-        # Merge in mapped numeric params
-        query_params.update(mapped_params)
-        kwargs["query_params"] = query_params
+        # Clean aliases
+        for key in [
+            "os_type", "os_types",
+            "registration_type", "registration_types",
+            "start_date", "startDate",
+            "end_date", "endDate", 
+            "time_zone", "Time-Zone",
+        ]:
+            query_params.pop(key, None)
+            kwargs.pop(key, None)
+
+        # Distribute to the appropriate location
+        if "query_params" in kwargs:
+            query_params.update(mapped_params)
+            kwargs["query_params"] = query_params
+        else:
+            kwargs.update(mapped_params)
 
         return func(self, *args, **kwargs)
+
     return wrapper
 
-# Maps ZCC numeric os_type and registration_type arguments to a human-readable string
 zcc_param_map = {
     "os": {
         "ios": 1,
@@ -863,6 +943,13 @@ zcc_param_map = {
         "quarantined": 6,
     },
 }
+
+class RateLimitExceededError(Exception):
+    def __init__(self, retry_at: datetime):
+        super().__init__(
+            f"/downloadDevices daily limit reached. Try again at {retry_at.isoformat()}."
+        )
+        self.retry_at = retry_at
 
 
 def dump_request(logger, url: str, method: str, json, params, headers, request_uuid: str, body=True):
@@ -927,3 +1014,4 @@ def dump_response(
         log_lines.append(f"\n{response_body}")
     log_lines.append("-" * 68)
     logger.info("\n".join(log_lines))
+

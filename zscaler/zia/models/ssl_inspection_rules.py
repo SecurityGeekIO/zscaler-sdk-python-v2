@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zia.models import cloud_firewall_destination_groups as destination_groups
@@ -23,11 +24,12 @@ from zscaler.zia.models import device_groups as device_groups
 from zscaler.zia.models import devices as devices
 from zscaler.zia.models import location_management as location_management
 from zscaler.zia.models import location_group as location_group
-from zscaler.zia.models import proxy_gatways as proxy_gatways
+from zscaler.zia.models import proxy_gateways as proxy_gateways
 from zscaler.zia.models import rule_labels as rule_labels
 from zscaler.zia.models import user_management as user_management
 from zscaler.zia.models import workload_groups as workload_groups
 from zscaler.zia.models import common as common_reference
+from zscaler.zia.models import common as common
 
 
 class SSLInspectionRules(ZscalerObject):
@@ -35,7 +37,7 @@ class SSLInspectionRules(ZscalerObject):
     A class for SSLInspectionRules objects.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the SSLInspectionRules model based on API response.
 
@@ -87,7 +89,6 @@ class SSLInspectionRules(ZscalerObject):
             self.state = config["state"] if "state" in config else None
             self.description = config["description"] if "description" in config else None
             self.last_modified_time = config["lastModifiedTime"] if "lastModifiedTime" in config else None
-            self.last_modified_by = config["lastModifiedBy"] if "lastModifiedBy" in config else None
             self.dest_ip_groups = ZscalerCollection.form_list(
                 config["destIpGroups"] if "destIpGroups" in config else [], destination_groups.IPDestinationGroups
             )
@@ -96,7 +97,7 @@ class SSLInspectionRules(ZscalerObject):
             )
 
             self.proxy_gateways = ZscalerCollection.form_list(
-                config["proxyGateways"] if "proxyGateways" in config else [], proxy_gatways.ProxyGatways
+                config["proxyGateways"] if "proxyGateways" in config else [], proxy_gateways.ProxyGatways
             )
             self.user_agent_types = ZscalerCollection.form_list(
                 config["userAgentTypes"] if "userAgentTypes" in config else [], str
@@ -122,6 +123,15 @@ class SSLInspectionRules(ZscalerObject):
             self.default_rule = config["defaultRule"] if "defaultRule" in config else False
 
             self.predefined = config["predefined"] if "predefined" in config else False
+            if "lastModifiedBy" in config:
+                if isinstance(config["lastModifiedBy"], common.CommonBlocks):
+                    self.last_modified_by = config["lastModifiedBy"]
+                elif config["lastModifiedBy"] is not None:
+                    self.last_modified_by = common.CommonBlocks(config["lastModifiedBy"])
+                else:
+                    self.last_modified_by = None
+            else:
+                self.last_modified_by = None
         else:
             self.id = None
             self.access_control = None
@@ -156,7 +166,7 @@ class SSLInspectionRules(ZscalerObject):
             self.predefined = None
             self.default_rule = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """
@@ -207,7 +217,7 @@ class Action(ZscalerObject):
     Handles common block attributes shared across multiple resources
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the Action model based on API response.
 
@@ -294,7 +304,7 @@ class Action(ZscalerObject):
             self.do_not_decrypt_sub_actions = None
             self.ssl_interception_cert = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Returns the object as a dictionary in the format expected for API requests.
         """
@@ -320,7 +330,7 @@ class SSLInterceptionCert(ZscalerObject):
     Handles common block attributes shared across multiple resources
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the SSLInterceptionCert model based on API response.
 
@@ -338,7 +348,7 @@ class SSLInterceptionCert(ZscalerObject):
             self.name = None
             self.default_certificate = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """
@@ -358,7 +368,7 @@ class DoNotDecryptSubActions(ZscalerObject):
     Handles common block attributes shared across multiple resources
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the DoNotDecryptSubActions model based on API response.
 
@@ -396,7 +406,7 @@ class DoNotDecryptSubActions(ZscalerObject):
             self.block_ssl_traffic_with_no_sni_enabled = None
             self.min_tls_version = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """
@@ -418,7 +428,7 @@ class DecryptSubActions(ZscalerObject):
     Handles common block attributes shared across multiple resources
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the DoNotDecryptSubActions model based on API response.
 
@@ -475,7 +485,7 @@ class DecryptSubActions(ZscalerObject):
             self.block_undecrypt = None
             self.http2_enabled = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """

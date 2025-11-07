@@ -14,27 +14,32 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.request_executor import RequestExecutor
 from zscaler.utils import format_url, transform_common_id_fields, reformat_params
 from zscaler.api_client import APIClient
 from zscaler.zia.models.bandwidth_control_rules import BandwidthControlRules
+from zscaler.types import APIResult
 
 
 class BandwidthControlRulesAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
     def list_rules(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         List bandwidth control rules in your organization.
         If the `search` parameter is provided, the function filters the rules client-side.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             query_params {dict}: Map of query parameters for the request.
@@ -102,9 +107,12 @@ class BandwidthControlRulesAPI(APIClient):
 
         return (results, response, None)
 
-    def list_rules_lite(self) -> tuple:
+    def list_rules_lite(self) -> APIResult[dict]:
         """
         Fetches a specific bandwidth control rule lite.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             bwd_id (int): The unique identifier for the Bandwidth control rule Lite.
@@ -154,9 +162,12 @@ class BandwidthControlRulesAPI(APIClient):
     def get_rule(
         self,
         rule_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns information for the specified bandwidth control rule.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             rule_id (str): The unique identifier for the bandwidth control rule.
@@ -203,9 +214,12 @@ class BandwidthControlRulesAPI(APIClient):
     def add_rule(
         self,
         **kwargs,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Adds a new cloud bandwidth control rule.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             name (str): Name of the rule, max 31 chars.
@@ -256,8 +270,9 @@ class BandwidthControlRulesAPI(APIClient):
 
         body = kwargs
 
-        if "enabled" in kwargs:
-            kwargs["state"] = "ENABLED" if kwargs.pop("enabled") else "DISABLED"
+        # Convert 'enabled' to 'state' (ENABLED/DISABLED) if it's present in the payload
+        if "enabled" in body:
+            body["state"] = "ENABLED" if body.pop("enabled") else "DISABLED"
 
         transform_common_id_fields(reformat_params, body, body)
 
@@ -280,9 +295,12 @@ class BandwidthControlRulesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_rule(self, rule_id: int, **kwargs) -> tuple:
+    def update_rule(self, rule_id: int, **kwargs) -> APIResult[dict]:
         """
         Updates an existing bandwidth control rule.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             rule_id (str): The unique ID for the rule that is being updated.
@@ -334,9 +352,10 @@ class BandwidthControlRulesAPI(APIClient):
         )
 
         body = kwargs
+        body["id"] = rule_id
 
-        if "enabled" in kwargs:
-            kwargs["state"] = "ENABLED" if kwargs.pop("enabled") else "DISABLED"
+        if "enabled" in body:
+            body["state"] = "ENABLED" if body.pop("enabled") else "DISABLED"
 
         transform_common_id_fields(reformat_params, body, body)
 
@@ -359,9 +378,12 @@ class BandwidthControlRulesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_rule(self, rule_id: int) -> tuple:
+    def delete_rule(self, rule_id: int) -> APIResult[dict]:
         """
         Deletes the specified bandwidth control rule.
+
+        Note: This API endpoint can be accessed only through Zscaler OneAPI with the correct access
+        token included in the request's Authorization header.
 
         Args:
             rule_id (str): The unique identifier for the bandwidth control rule.

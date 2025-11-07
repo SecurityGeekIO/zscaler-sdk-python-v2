@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zia.models import device_groups as device_groups
@@ -28,6 +29,7 @@ from zscaler.zia.models import cloud_firewall_nw_service as nw_service
 from zscaler.zia.models import cloud_firewall_nw_application_groups as nw_application_groups
 from zscaler.zia.models import zpa_gateway as zpa_gateway
 from zscaler.zia.models import common as common_reference
+from zscaler.zia.models import common as common
 
 
 class ForwardingControlRule(ZscalerObject):
@@ -35,7 +37,7 @@ class ForwardingControlRule(ZscalerObject):
     A class representing a Forwarding Control Rule object.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
         if config:
             self.id = config["id"] if "id" in config else None
@@ -47,7 +49,6 @@ class ForwardingControlRule(ZscalerObject):
             self.forward_method = config["forwardMethod"] if "forwardMethod" in config else None
             self.description = config["description"] if "description" in config else None
             self.last_modified_time = config["lastModifiedTime"] if "lastModifiedTime" in config else None
-            self.last_modified_by = config["lastModifiedBy"] if "lastModifiedBy" in config else None
             self.zpa_broker_rule = config["zpaBrokerRule"] if "zpaBrokerRule" in config else None
 
             # Handling lists of simple values
@@ -149,6 +150,15 @@ class ForwardingControlRule(ZscalerObject):
             else:
                 self.zpa_gateway = None
 
+            if "lastModifiedBy" in config:
+                if isinstance(config["lastModifiedBy"], common.CommonBlocks):
+                    self.last_modified_by = config["lastModifiedBy"]
+                elif config["lastModifiedBy"] is not None:
+                    self.last_modified_by = common.CommonBlocks(config["lastModifiedBy"])
+                else:
+                    self.last_modified_by = None
+            else:
+                self.last_modified_by = None
         else:
             # Defaults when config is None
             self.id = None
@@ -191,7 +201,7 @@ class ForwardingControlRule(ZscalerObject):
             self.zpa_gateway = None
             self.zpa_broker_rule = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """

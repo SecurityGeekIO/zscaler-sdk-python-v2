@@ -1,5 +1,7 @@
 import json
 
+raise_exception = False
+
 
 # Zscaler Base Exceptions
 class ZscalerBaseException(Exception):
@@ -82,4 +84,9 @@ class TokenRefreshError(Exception):
 
 
 class HeaderUpdateError(Exception):
+    pass
+
+
+class RetryTooLong(Exception):
+    """Raised when backoff time exceeds maxRetrySeconds configuration."""
     pass

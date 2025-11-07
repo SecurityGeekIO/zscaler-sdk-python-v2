@@ -66,8 +66,8 @@ class TestSweepUtility:
             self.sweep_cloud_firewall_dns_rule,
             self.sweep_file_type_control_rule,
             self.sweep_sandbox_rules,
-            self.sweep_cloud_firewall_ip_source_group,
-            self.sweep_cloud_firewall_ip_destination_group,
+            # self.sweep_cloud_firewall_ip_source_group,
+            # self.sweep_cloud_firewall_ip_destination_group,
             self.sweep_cloud_firewall_network_app_group,
             self.sweep_cloud_firewall_network_service_group,
             self.sweep_cloud_firewall_network_service,
@@ -312,55 +312,55 @@ class TestSweepUtility:
             logging.error(f"An error occurred while sweeping cloud app control rules: {str(e)}")
             raise
 
-    @suppress_warnings
-    def sweep_cloud_firewall_ip_source_group(self):
-        logging.info("Starting to sweep cloud firewall ip source group")
-        try:
-            groups, _, error = self.client.zia.cloud_firewall.list_ip_source_groups()
-            if error:
-                raise Exception(f"Error listing ip source groups: {error}")
+    # @suppress_warnings
+    # def sweep_cloud_firewall_ip_source_group(self):
+    #     logging.info("Starting to sweep cloud firewall ip source group")
+    #     try:
+    #         groups, _, error = self.client.zia.cloud_firewall.list_ip_source_groups()
+    #         if error:
+    #             raise Exception(f"Error listing ip source groups: {error}")
 
-            test_groups = [grp for grp in groups if hasattr(grp, "name") and grp.name.startswith("tests-")]
-            logging.info(f"Found {len(test_groups)} cloud firewall ip source group to delete.")
+    #         test_groups = [grp for grp in groups if hasattr(grp, "name") and grp.name.startswith("tests-")]
+    #         logging.info(f"Found {len(test_groups)} cloud firewall ip source group to delete.")
 
-            for group in test_groups:
-                logging.info(
-                    f"sweep_cloud_firewall_ip_source_group: Attempting to delete ip source group: Name='{group.name}', ID='{group.id}'"
-                )
-                _, _, error = self.client.zia.cloud_firewall.delete_ip_source_group(group_id=group.id)
-                if error:
-                    logging.error(f"Failed to delete ip source group ID={group.id} — {error}")
-                else:
-                    logging.info(f"Successfully deleted ip source group ID={group.id}")
+    #         for group in test_groups:
+    #             logging.info(
+    #                 f"sweep_cloud_firewall_ip_source_group: Attempting to delete ip source group: Name='{group.name}', ID='{group.id}'"
+    #             )
+    #             _, _, error = self.client.zia.cloud_firewall.delete_ip_source_group(group_id=group.id)
+    #             if error:
+    #                 logging.error(f"Failed to delete ip source group ID={group.id} — {error}")
+    #             else:
+    #                 logging.info(f"Successfully deleted ip source group ID={group.id}")
 
-        except Exception as e:
-            logging.error(f"An error occurred while sweeping ip source groups: {str(e)}")
-            raise
+    #     except Exception as e:
+    #         logging.error(f"An error occurred while sweeping ip source groups: {str(e)}")
+    #         raise
 
-    @suppress_warnings
-    def sweep_cloud_firewall_ip_destination_group(self):
-        logging.info("Starting to sweep cloud firewall ip destination group")
-        try:
-            groups, _, error = self.client.zia.cloud_firewall.list_ip_destination_groups()
-            if error:
-                raise Exception(f"Error listing cloud firewall rules: {error}")
+    # @suppress_warnings
+    # def sweep_cloud_firewall_ip_destination_group(self):
+    #     logging.info("Starting to sweep cloud firewall ip destination group")
+    #     try:
+    #         groups, _, error = self.client.zia.cloud_firewall.list_ip_destination_groups()
+    #         if error:
+    #             raise Exception(f"Error listing cloud firewall rules: {error}")
 
-            test_groups = [grp for grp in groups if hasattr(grp, "name") and grp.name.startswith("tests-")]
-            logging.info(f"Found {len(test_groups)} cloud firewall ip destination group to delete.")
+    #         test_groups = [grp for grp in groups if hasattr(grp, "name") and grp.name.startswith("tests-")]
+    #         logging.info(f"Found {len(test_groups)} cloud firewall ip destination group to delete.")
 
-            for group in test_groups:
-                logging.info(
-                    f"sweep_cloud_firewall_ip_destination_group: Attempting to delete ip destination group: Name='{group.name}', ID='{group.id}'"
-                )
-                _, _, error = self.client.zia.cloud_firewall.delete_ip_destination_group(group_id=group.id)
-                if error:
-                    logging.error(f"Failed to delete ip destination group ID={group.id} — {error}")
-                else:
-                    logging.info(f"Successfully deleted ip destination group ID={group.id}")
+    #         for group in test_groups:
+    #             logging.info(
+    #                 f"sweep_cloud_firewall_ip_destination_group: Attempting to delete ip destination group: Name='{group.name}', ID='{group.id}'"
+    #             )
+    #             _, _, error = self.client.zia.cloud_firewall.delete_ip_destination_group(group_id=group.id)
+    #             if error:
+    #                 logging.error(f"Failed to delete ip destination group ID={group.id} — {error}")
+    #             else:
+    #                 logging.info(f"Successfully deleted ip destination group ID={group.id}")
 
-        except Exception as e:
-            logging.error(f"An error occurred while sweeping ip destination groups: {str(e)}")
-            raise
+    #     except Exception as e:
+    #         logging.error(f"An error occurred while sweeping ip destination groups: {str(e)}")
+    #         raise
 
     @suppress_warnings
     def sweep_cloud_firewall_network_app_group(self):
@@ -771,6 +771,28 @@ class TestSweepUtility:
             logging.error(f"An error occurred while sweeping nat control rules: {str(e)}")
             raise
 
+    @suppress_warnings
+    def sweep_vzen_clusters(self):
+        logging.info("Starting to sweep vzen clusters")
+        try:
+            vzen_clusters, _, error = self.client.zia.vzen_clusters.list_vzen_clusters()
+            if error:
+                raise Exception(f"Error listing vzen clusters: {error}")
+
+            test_vzen = [vzen for vzen in vzen_clusters if hasattr(vzen, "name") and vzen.name.startswith("tests")]
+            logging.info(f"Found {len(test_vzen)} vzen cluster to delete.")
+
+            for vzen in test_vzen:
+                logging.info(f"sweep_nss_servers: Attempting to delete vzen cluster: Name='{vzen.name}', ID='{vzen.id}'")
+                _, _, error = self.client.zia.vzen_clusters.delete_vzen_cluster(nss_id=vzen.id)
+                if error:
+                    logging.error(f"Failed to delete vzen cluster ID={vzen.id} — {error}")
+                else:
+                    logging.info(f"Successfully deleted vzen cluster ID={vzen.id}")
+
+        except Exception as e:
+            logging.error(f"An error occurred while sweeping vzen clusters: {str(e)}")
+            raise
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)

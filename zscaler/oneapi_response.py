@@ -1,6 +1,8 @@
+from typing import Dict, List, Any, Optional, Tuple, Union, Type
 import json
 import logging
 import uuid
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -8,7 +10,6 @@ logger = logging.getLogger(__name__)
 class ZscalerAPIResponse:
     """
     Class for defining the wrapper of a Zscaler API response.
-    Inspired by the Okta approach, this class only returns the initial page of results.
     The user can check if more pages exist with `has_next()` and fetch them on-demand using `next()`.
     """
 
@@ -20,19 +21,19 @@ class ZscalerAPIResponse:
 
     def __init__(
         self,
-        request_executor,
-        req,
-        service_type,
-        res_details=None,
-        response_body="",
-        data_type=None,
-        all_entries=False,
-        sort_order=None,
-        sort_by=None,
-        sort_dir=None,
-        start_time=None,
-        end_time=None,
-    ):
+        request_executor: "RequestExecutor",
+        req: Dict[str, Any],
+        service_type: str,
+        res_details: Optional[requests.Response] = None,
+        response_body: str = "",
+        data_type: Optional[Type] = None,
+        all_entries: bool = False,
+        sort_order: Optional[str] = None,
+        sort_by: Optional[str] = None,
+        sort_dir: Optional[str] = None,
+        start_time: Optional[int] = None,
+        end_time: Optional[int] = None,
+    ) -> None:
         self._url = req.get("url", None)
         self._headers = req.get("headers", {})
         self._params = req.get("params", {})
@@ -67,14 +68,21 @@ class ZscalerAPIResponse:
         if end_time:
             self._params["endTime"] = end_time
 
-        # If service is ZPA and user did not specify a pagesize, set it to max=500 by default
-        if self._service_type == "ZPA" and "pagesize" not in self._params:
-            self._params["pagesize"] = self.SERVICE_PAGE_LIMITS["ZPA"]["max"]
-
         # If service is ZIA, ensure the pagination parameter is "pageSize" in camelCase
-        if self._service_type == "ZIA":
+        if self._service_type == "zia":
             if "page_size" in self._params:
                 self._params["pageSize"] = self._params.pop("page_size")
+
+        if self._service_type == "zia":
+            # If user supplied pageNumber, initialize self._page accordingly
+            if "pageNumber" in self._params:
+                try:
+                    self._page = int(self._params["pageNumber"])
+                except Exception:
+                    self._page = 1
+            # Always remove 'page' if present for ZIA
+            self._params.pop("page", None)
+            # logger.debug(f"[DEBUG] __init__ params after ZIA normalization: {self._params}")
 
         if res_details:
             content_type = res_details.headers.get("Content-Type", "").lower()
@@ -94,20 +102,27 @@ class ZscalerAPIResponse:
                     self._body = response_body
                     self._list = []
 
-    def validate_page_size(self, page_size, service_type):
+    def validate_page_size(self, page_size: Optional[int], service_type: str) -> Optional[int]:
+        """
+        Validates the page size if provided by the user.
+        Returns None if no page_size provided - let the API use its own default.
+        """
+        if page_size is None:
+            # Don't set any default - let the API use its own default behavior
+            logger.debug("No page size provided - letting API use its default")
+            return None
+
         limits = self.SERVICE_PAGE_LIMITS.get(service_type, {})
         max_page_size = limits.get("max", 100)
-        default_page_size = limits.get("default", 20)
+        min_page_size = limits.get("min", 1)
 
-        if page_size is None:
-            return default_page_size
-        validated_size = min(max(int(page_size), limits.get("min", 1)), max_page_size)
-        logger.debug("Validated page size: %d", validated_size)
+        validated_size = min(max(int(page_size), min_page_size), max_page_size)
+        logger.debug("Validated page size: %d (user provided: %s)", validated_size, page_size)
         return validated_size
 
-    def get_headers(self):
+    def get_headers(self) -> Dict[str, Any]:
         """
-        Returns the response body of the Okta API Response.
+        Returns the response body of the Zscaler API Response.
 
         Returns:
             CIMultiDictProxy: dict-like object
@@ -115,16 +130,16 @@ class ZscalerAPIResponse:
         logger.debug("Fetching response headers")
         return self._resp_headers
 
-    def get_body(self):
+    def get_body(self) -> Optional[Union[Dict[str, Any], List[Any]]]:
         """
-        Returns the response body of the Okta API Response.
+        Returns the response body of the Zscaler API Response.
 
         Returns:
             dict: Dictionary format of response
         """
         return self._body
 
-    def get_status(self):
+    def get_status(self) -> Optional[int]:
         """
         Returns HTTP Status Code of response
 
@@ -134,7 +149,7 @@ class ZscalerAPIResponse:
         logger.debug("Fetching response status code: %s", self._status)
         return self._status
 
-    def _build_json_response(self, response_body):
+    def _build_json_response(self, response_body: str) -> None:
         """
         Converts JSON response text into Python dictionary.
 
@@ -144,11 +159,44 @@ class ZscalerAPIResponse:
         self._body = json.loads(response_body)
 
         if isinstance(self._body, list):
-            # ZIA response may just be a list of items
+            # Handle direct list responses (ZIA, ZPA simple lists, etc.)
             self._list = self._body
+            # Check if this is a list of simple types (strings, numbers, etc.) vs dicts
+            # If it's a list of simple types, skip the cleaning logic
+            if self._body and len(self._body) > 0 and not isinstance(self._body[0], dict):
+                # This is a list of simple types (e.g., ["CRITICAL", "HIGH", ...])
+                # Don't filter it - keep the original list as-is
+                # No cleaning needed for simple types
+                pass
+            elif self._body and len(self._body) > 0:
+                # This is a list of dicts - apply cleaning logic
+                cleaned_list = []
+                for item in self._list:
+                    if isinstance(item, dict):
+                        cleaned_list.append(item)
+                    else:
+                        logger.warning("Non-dict item found in response list, skipping: %s", item)
+                self._list = cleaned_list
+            # If list is empty, _list is already set to empty list, no cleaning needed
         elif self._service_type == "ZDX":
             self._list = self._body.get("items", [])
             self._next_offset = self._body.get("next_offset")
+        elif self._service_type == "zidentity":
+            # Zidentity uses "records" field for paginated responses
+            self._list = self._body.get("records", [])
+            self._next_link = self._body.get("next_link")
+            self._prev_link = self._body.get("prev_link")
+            self._results_total = self._body.get("results_total")
+            self._page_offset = self._body.get("pageOffset")
+            self._page_size = self._body.get("pageSize")
+        elif self._service_type == "ZCC":
+            # ZCC can return either a single object or a list of objects
+            if isinstance(self._body, dict):
+                # If it's a single object, wrap it in a list
+                self._list = [self._body]
+            else:
+                # If it's already a list, use it as is
+                self._list = self._body if isinstance(self._body, list) else []
         else:
             # ZPA and possibly other services use a dict with "list" field
             self._list = self._body.get("list", [])
@@ -156,18 +204,20 @@ class ZscalerAPIResponse:
                 self._total_pages = int(self._body.get("totalPages", 1))
                 self._total_count = int(self._body.get("totalCount", 0))
 
-        cleaned_list = []
-        for item in self._list:
-            if isinstance(item, dict):
-                cleaned_list.append(item)
-            else:
-                logger.warning("Non-dict item found in response list, skipping: %s", item)
-        self._list = cleaned_list
+        # Only apply cleaning logic if we haven't already handled it above
+        if not isinstance(self._body, list):
+            cleaned_list = []
+            for item in self._list:
+                if isinstance(item, dict):
+                    cleaned_list.append(item)
+                else:
+                    logger.warning("Non-dict item found in response list, skipping: %s", item)
+            self._list = cleaned_list
 
         self._items_fetched += len(self._list)
         self._pages_fetched += 1
-    
-    def get_results(self):
+
+    def get_results(self) -> List[Any]:
         """
         Returns the current page of results.
         The initial call to the API returns only one page.
@@ -183,7 +233,7 @@ class ZscalerAPIResponse:
 
         return self._list
 
-    def has_next(self):
+    def has_next(self) -> bool:
         """
         Returns True if there are more pages to fetch, False otherwise.
 
@@ -192,7 +242,7 @@ class ZscalerAPIResponse:
         """
         return self._has_next()
 
-    def next(self):
+    def next(self) -> Tuple[Optional[List[Any]], "ZscalerAPIResponse", Optional[Exception]]:
         if not self.has_next():
             raise StopIteration("No more pages available.")
 
@@ -210,15 +260,39 @@ class ZscalerAPIResponse:
 
         return results, self, None
 
-
-    def _fetch_next_page(self):
+    def _fetch_next_page(self) -> Tuple[List[Any], Optional[Exception]]:
+        logger.debug(f"[DEBUG] _fetch_next_page called. service_type={self._service_type}, params={self._params}")
         if not self._has_next():
             logger.debug("No more pages to fetch")
             return [], None
 
-        if self._service_type == "ZDX":
+        if self._service_type.upper() == "ZDX":
+            logger.debug("[DEBUG] Taking ZDX pagination branch.")
             self._params["offset"] = self._next_offset
+        elif self._service_type.upper() == "ZIA":
+            logger.debug("[DEBUG] Taking ZIA pagination branch.")
+            self._page += 1
+            self._params["page"] = self._page
+            # Only set pageSize if user explicitly provided it (don't override API defaults)
+            if self._limit and "pageSize" not in self._params:
+                self._params["pageSize"] = self._limit
+            logger.debug(f"[DEBUG] _fetch_next_page params for ZIA: {self._params}")
+        elif self._service_type == "zidentity":
+            logger.debug("[DEBUG] Taking ZIDENTITY pagination branch.")
+            # For Zidentity, use the next_link URL directly
+            if self._next_link:
+                # Parse the next_link URL to extract parameters
+                from urllib.parse import urlparse, parse_qs
+                parsed_url = urlparse(self._next_link)
+                query_params = parse_qs(parsed_url.query)
+                # Update params with the next page parameters
+                for key, value in query_params.items():
+                    self._params[key] = value[0] if len(value) == 1 else value
+                # Update the URL to the base URL (remove the full next_link)
+                self._url = f"{parsed_url.scheme}://{parsed_url.netloc}{parsed_url.path}"
+            logger.debug(f"[DEBUG] _fetch_next_page params for ZIDENTITY: {self._params}")
         else:
+            logger.debug("[DEBUG] Taking ZPA/other pagination branch.")
             self._page += 1
             self._params["page"] = self._page
 
@@ -240,7 +314,7 @@ class ZscalerAPIResponse:
         self._build_json_response(response_body)
         return self._list, None
 
-    def _has_next(self):
+    def _has_next(self) -> bool:
 
         if self._service_type == "ZPA":
             # More pages if current page < total_pages
@@ -252,14 +326,36 @@ class ZscalerAPIResponse:
             has_next = self._next_offset is not None
             logger.debug("Has next page for ZDX: %s", has_next)
             return has_next
-        else:
-            # For ZIA/ZCC, if we got results last time, assume we can try next page
-            # If next page returns empty, has_next() will be False on next call.
-            # This logic may need refinement depending on API behavior, but follows a pattern:
-            #   If the previous page was not empty, we assume another page might exist.
-            #   If next() returns empty, we won't continue.
-            has_next = bool(self._list) and (self._pages_fetched == 1 or self._page < 9999999)
-            # The above large number is a placeholder. Ideally, you'd base this on known API behavior.
-            # If the API doesn't give a clear signal that there's another page, we may need a heuristic.
-            logger.debug("Has next page for ZIA/ZCC: %s", has_next)
+        elif self._service_type == "zidentity":
+            # More pages if next_link is not None
+            has_next = self._next_link is not None
+            logger.debug("Has next page for ZIDENTITY: %s", has_next)
             return has_next
+        else:
+            # For ZIA/ZCC:
+            # - If we're on the first page and got results, try next page
+            # - If we're on a subsequent page and the last fetch returned results equal to or greater than limit, try next page
+            # - If the last fetch returned fewer results than limit (or 0), we're done
+            if self._pages_fetched == 1:
+                # First page - continue if we got any results
+                has_next = bool(self._list)
+            else:
+                # Subsequent pages - if no explicit limit, use heuristic based on results returned
+                # If we got results, try one more page. The next call will return empty and stop.
+                # If user provided limit, only continue if last page was "full"
+                if self._limit:
+                    has_next = len(self._list) >= self._limit
+                else:
+                    # No explicit limit set - assume more pages exist if we got results
+                    # This may result in one extra empty API call, but respects API defaults
+                    has_next = bool(self._list)
+
+            logger.debug("Has next page for ZIA/ZCC: %s (page %d, items fetched: %d, limit: %s)",
+                        has_next, self._page, len(self._list), self._limit)
+            return has_next
+
+    def __str__(self) -> str:
+        try:
+            return json.dumps(self.get_results(), indent=2)
+        except Exception as e:
+            return f"<ZscalerAPIResponse error displaying results: {e}>"

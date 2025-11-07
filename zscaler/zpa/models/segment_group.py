@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zpa.models import application_segment as application_segment
@@ -24,7 +25,7 @@ class SegmentGroup(ZscalerObject):
     A class for Segment Group objects.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
         if config:
             self.id = config["id"] if "id" in config else None
@@ -36,9 +37,10 @@ class SegmentGroup(ZscalerObject):
             self.tcp_keep_alive_enabled = config["tcpKeepAliveEnabled"] if "tcpKeepAliveEnabled" in config else None
             self.microtenant_id = config["microtenantId"] if "microtenantId" in config else None
             self.microtenant_name = config["microtenantName"] if "microtenantName" in config else None
+            self.skip_detailed_app_info = config["skipDetailedAppInfo"] if "skipDetailedAppInfo" in config else None
 
             self.applications = (
-                ZscalerCollection.form_list(config["applications"], application_segment.ApplicationSegment)
+                ZscalerCollection.form_list(config["applications"], application_segment.ApplicationSegments)
                 if "applications" in config
                 else []
             )
@@ -52,9 +54,10 @@ class SegmentGroup(ZscalerObject):
             self.tcp_keep_alive_enabled = None
             self.microtenant_id = None
             self.microtenant_name = None
+            self.skip_detailed_app_info = None
             self.applications = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Formats the Segment Group data into a dictionary suitable for API requests.
         """
@@ -69,6 +72,7 @@ class SegmentGroup(ZscalerObject):
             "tcpKeepAliveEnabled": self.tcp_keep_alive_enabled,
             "microtenantId": self.microtenant_id,
             "microtenantName": self.microtenant_name,
+            "skipDetailedAppInfo": self.skip_detailed_app_info,
             "applications": [app.as_dict() for app in self.applications],
         }
         parent_req_format.update(current_obj_format)

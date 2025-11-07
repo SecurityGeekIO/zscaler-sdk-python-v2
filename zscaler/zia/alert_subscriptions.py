@@ -14,10 +14,13 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import List, Optional
+
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zia.models.alert_subscriptions import AlertSubscriptions
 from zscaler.utils import format_url
+from zscaler.types import APIResult
 
 
 class AlertSubscriptionsAPI(APIClient):
@@ -27,11 +30,11 @@ class AlertSubscriptionsAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
-    def list_alert_subscriptions(self) -> tuple:
+    def list_alert_subscriptions(self) -> APIResult[List[AlertSubscriptions]]:
         """
         Retrieves a list of all alert subscriptions.
 
@@ -72,12 +75,12 @@ class AlertSubscriptionsAPI(APIClient):
             return (None, response, error)
 
         try:
-            advanced_settings = AlertSubscriptions(response.get_body())
-            return (advanced_settings, response, None)
+            results = [AlertSubscriptions(item) for item in response.get_body()]
+            return (results, response, None)
         except Exception as ex:
             return (None, response, ex)
 
-    def get_alert_subscription(self, subscription_id: int) -> tuple:
+    def get_alert_subscription(self, subscription_id: int) -> APIResult[AlertSubscriptions]:
         """
         Retrieves the alert subscription information based on the specified ID
 
@@ -122,7 +125,7 @@ class AlertSubscriptionsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_alert_subscription(self, **kwargs) -> tuple:
+    def add_alert_subscription(self, **kwargs) -> APIResult[AlertSubscriptions]:
         """
         Adds a new alert subscription.
 
@@ -181,7 +184,7 @@ class AlertSubscriptionsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_alert_subscription(self, subscription_id: int, **kwargs) -> tuple:
+    def update_alert_subscription(self, subscription_id: int, **kwargs) -> APIResult[AlertSubscriptions]:
         """
         Updates an existing alert subscription based on the specified ID
 
@@ -237,7 +240,7 @@ class AlertSubscriptionsAPI(APIClient):
             """
         )
 
-        body = kwargs.copy()
+        body = kwargs
         body["id"] = subscription_id
 
         request, error = self._request_executor.create_request(http_method, api_url, body, {}, {})
@@ -257,3 +260,41 @@ class AlertSubscriptionsAPI(APIClient):
             return (None, response, error)
 
         return (result, response, None)
+
+    def delete_alert_subscription(self, subscription_id: int) -> APIResult[None]:
+        """
+        Deletes the specified Alert Subscription
+
+        Args:
+            subscription_id (str): The unique identifier of the Alert Subscription.
+
+        Returns:
+            tuple: A tuple containing the response object and error (if any).
+
+        Examples:
+            Delete a Alert Subscription:
+
+            >>> _, _, error = client.zia.alert_subscriptions.delete_alert_subscription('73459')
+            >>> if error:
+            ...     print(f"Error deleting Alert Subscription: {error}")
+            ...     return
+            ... print(f"Alert Subscription with ID {'73459' deleted successfully.")
+        """
+        http_method = "delete".upper()
+        api_url = format_url(
+            f"""
+            {self._zia_base_endpoint}
+            /alertSubscriptions/{subscription_id}
+        """
+        )
+
+        params = {}
+
+        request, error = self._request_executor.create_request(http_method, api_url, params=params)
+        if error:
+            return (None, None, error)
+
+        response, error = self._request_executor.execute(request)
+        if error:
+            return (None, response, error)
+        return (None, response, None)

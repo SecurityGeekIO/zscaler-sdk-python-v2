@@ -14,10 +14,11 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zdx.models.troubleshooting import DeviceDeepTraces
-from zscaler.zdx.models.troubleshooting import StartDeepTrace
+from zscaler.zdx.models.troubleshooting import TraceDetails
 from zscaler.zdx.models.troubleshooting import DeviceTopProcesses
 from zscaler.zdx.models.troubleshooting import DeepTraceWebProbeMetrics
 from zscaler.zdx.models.troubleshooting import DeepTraceCloudPathMetric
@@ -26,16 +27,16 @@ from zscaler.zdx.models.troubleshooting import DeepTraceHealthMetrics
 from zscaler.zdx.models.troubleshooting import DeepTraceEvents
 from zscaler.zdx.models.troubleshooting import DeviceApplicationAnalysis
 from zscaler.utils import format_url, zdx_params
+from zscaler.types import APIResult
 
 
 class TroubleshootingAPI(APIClient):
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
         self._zdx_base_endpoint = "/zdx/v1"
 
-    @zdx_params
-    def list_deeptraces(self, device_id: str, query_params=None) -> tuple:
+    def list_deeptraces(self, device_id: str) -> APIResult[dict]:
         """
         Returns a list of all deep traces for a specific device.
 
@@ -63,19 +64,15 @@ class TroubleshootingAPI(APIClient):
         """
         )
 
-        query_params = query_params or {}
-
-        local_search = query_params.pop("search", None)
-
         body = {}
         headers = {}
 
-        request, error = self._request_executor.create_request(http_method, api_url, body, headers, params=query_params)
+        request, error = self._request_executor.create_request(http_method, api_url, body, headers)
 
         if error:
             return (None, None, error)
 
-        response, error = self._request_executor.execute(request)
+        response, error = self._request_executor.execute(request, DeviceDeepTraces)
         if error:
             return (None, response, error)
 
@@ -86,13 +83,9 @@ class TroubleshootingAPI(APIClient):
         except Exception as exc:
             return (None, response, exc)
 
-        if local_search:
-            lower_search = local_search.lower()
-            results = [r for r in results if lower_search in (r.name.lower() if r.name else "")]
-
         return (results, response, None)
 
-    def get_deeptrace(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns information on a single deeptrace for a specific device.
 
@@ -140,7 +133,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def start_deeptrace(self, device_id: str, **kwargs) -> tuple:
+    def start_deeptrace(self, device_id: str, **kwargs) -> APIResult[dict]:
         """
         Starts a deep trace for a specific device and application.
 
@@ -192,17 +185,17 @@ class TroubleshootingAPI(APIClient):
         if error:
             return (None, None, error)
 
-        response, error = self._request_executor.execute(request, StartDeepTrace)
+        response, error = self._request_executor.execute(request, TraceDetails)
         if error:
             return (None, response, error)
 
         try:
-            result = StartDeepTrace(self.form_response_body(response.get_body()))
+            result = TraceDetails(self.form_response_body(response.get_body()))
         except Exception as error:
             return (None, response, error)
         return (result, response, None)
 
-    def delete_deeptrace(self, device_id: str, trace_id: str) -> tuple:
+    def delete_deeptrace(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Deletes a single deeptrace session and associated data for a specific device.
 
@@ -245,7 +238,7 @@ class TroubleshootingAPI(APIClient):
         self,
         device_id: str,
         trace_id: str,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns a list of all deep traces for a specific device.
 
@@ -292,7 +285,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def get_deeptrace_webprobe_metrics(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace_webprobe_metrics(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns web probe metrics for a specific deeptrace.
 
@@ -341,7 +334,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def get_deeptrace_cloudpath_metrics(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace_cloudpath_metrics(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns cloudpath metrics for a specific deeptrace.
 
@@ -390,7 +383,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def get_deeptrace_cloudpath(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace_cloudpath(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns cloudpath for a specific deeptrace.
 
@@ -438,7 +431,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def get_deeptrace_health_metrics(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace_health_metrics(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns health metrics for a specific deeptrace.
 
@@ -487,7 +480,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def get_deeptrace_events(self, device_id: str, trace_id: str) -> tuple:
+    def get_deeptrace_events(self, device_id: str, trace_id: str) -> APIResult[dict]:
         """
         Returns events for a specific deeptrace.
 
@@ -535,7 +528,7 @@ class TroubleshootingAPI(APIClient):
 
         return (result, response, None)
 
-    def start_analysis(self, **kwargs) -> tuple:
+    def start_analysis(self, **kwargs) -> APIResult[dict]:
         """
         Starts a ZDX Score analysis on a device for a specific application.
 
@@ -592,7 +585,7 @@ class TroubleshootingAPI(APIClient):
     def get_analysis(
         self,
         analysis_id: str,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns status of the score analysis (e.g., progress or results).
         Args:
@@ -642,7 +635,7 @@ class TroubleshootingAPI(APIClient):
     def delete_analysis(
         self,
         analysis_id: str,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Stop the score analysis that is currently running.
 

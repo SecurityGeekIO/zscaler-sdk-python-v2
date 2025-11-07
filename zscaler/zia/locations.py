@@ -14,11 +14,15 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import List, Optional
+
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zia.models.location_management import LocationManagement
+from zscaler.zia.models.location_management import RegionInfo
 from zscaler.zia.models.location_group import LocationGroup
 from zscaler.utils import format_url
+from zscaler.types import APIResult
 
 
 class LocationsAPI(APIClient):
@@ -28,11 +32,11 @@ class LocationsAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
-    def list_locations(self, query_params=None) -> tuple:
+    def list_locations(self, query_params: Optional[dict] = None) -> APIResult[List[LocationManagement]]:
         """
         Returns a list of locations.
 
@@ -70,20 +74,26 @@ class LocationsAPI(APIClient):
                 List of configured locations as (LocationManagement, Response, error).
 
         Examples:
-            List locations using default settings:
+            List all locations:
 
-            >>> for location in zia.locations.list_locations():
-            ...     print(location)
+            >>> locations_list, _, err = client.zia.locations.list_locations()
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
+            Filter locations:
 
-            List locations, limiting to a maximum of 10 items:
-
-            >>> for location in zia.locations.list_locations(max_items=10):
-            ...     print(location)
-
-            List locations, returning 200 items per page for a maximum of 2 pages:
-
-            >>> for location in zia.locations.list_locations(page_size=200, max_pages=2):
-            ...     print(location)
+            >>> locations_list, _, err = client.zia.locations.list_locations(
+            ... query_params={'page': 1, 'page_size': 10, 'search': 'HQ_SanJose'}
+            )
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -116,7 +126,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_location(self, location_id: int) -> tuple:
+    def get_location(self, location_id: int) -> APIResult[LocationManagement]:
         """
         Returns information for the specified location based on the location id or location name.
 
@@ -127,9 +137,11 @@ class LocationsAPI(APIClient):
            tuple: A tuple containing (Location instance, Response, error).
 
         Examples:
-            >>> location = zia.locations.get_location('97456691')
-
-            >>> location = zia.locations.get_location_name(name='stockholm_office')
+            >>> fetched_location, _, err = client.zia.locations.get_location(updated_location.id)
+            >>> if err:
+            ...     print(f"Error fetching location by ID: {err}")
+            ...     return
+            ... print(f"Fetched location by ID: {fetched_location.as_dict()}")
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -158,7 +170,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_location(self, **kwargs) -> tuple:
+    def add_location(self, **kwargs) -> APIResult[LocationManagement]:
         """
         Adds a new location.
 
@@ -252,21 +264,41 @@ class LocationsAPI(APIClient):
             description (str, optional):
                 Additional notes or information regarding the location or sub-location. The description cannot
                 exceed 1024 characters.
+            sub_loc_scope_enabled (bool, optional):
+                Indicates whether defining scopes is allowed for this sublocation
+            sub_loc_scope (str, optional):
+                Defines a scope for the sublocation from the available types to segregate workload traffic
+            sub_loc_scope_values (list[str], optional):
+                Specifies values for the selected sublocation scope type
+            sub_loc_acc_ids (list[int], optional):
+                Specifies one or more Amazon Web Services (AWS) account IDs.
 
         Returns:
             :obj:`tuple`: The newly created location resource record
 
         Examples:
-            Add a new location with an IP address.
+            Add a new location with a VPN Credential and Static IP Address.
 
-            >>> zia.locations.add_location(name='new_location',
-            ...    ip_addresses=['203.0.113.10'])
-
-            Add a location with VPN credentials.
-
-            >>> zia.locations.add_location(name='new_location',
-            ...    vpn_credentials=[{'id': '99999', 'type': 'UFQDN'}])
-
+            >>> added_location, _, err = client.zia.locations.add_location(
+            ...     name=f"NewLocation_{random.randint(1000, 10000)}",
+            ...     description=f"NewLocation_{random.randint(1000, 10000)}",
+            ...     country='UNITED_STATES',
+            ...     tz="UNITED_STATES_AMERICA_LOS_ANGELES",
+            ...     xff_forward_enabled=True,
+            ...     ofw_enabled=True,
+            ...     ips_control=True,
+            ...     profile="SERVER",
+            ...     vpn_credentials=[
+            ...         {
+            ...             "id": 22223992,
+            ...             "type": "UFQDN"
+            ...         }
+            ...     ],
+            ... )
+            >>> if err:
+            ...     print(f"Error adding location: {err}")
+            ...     return
+            ... print(f"location added successfully: {added_location.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -298,7 +330,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_location(self, location_id: int, **kwargs) -> tuple:
+    def update_location(self, location_id: int, **kwargs) -> APIResult[LocationManagement]:
         """
         Update the specified location.
 
@@ -401,21 +433,33 @@ class LocationsAPI(APIClient):
             :obj:`tuple`: The updated resource record.
 
         Examples:
-            Update the name of a location:
+            Update location Enable Surrogate IP:
 
-            >>> zia.locations.update_location('99999',
-            ...    name='updated_location_name')
-
-            Update the IP address of a location:
-
-            >>> zia.locations.update_location('99999',
-            ...    ip_addresses=['203.0.113.20'])
-
-            Update the VPN credentials of a location:
-
-            >>> zia.locations.update_location('99999',
-            ...    vpn_credentials=[{'id': '88888', 'type': 'UFQDN'}])
-
+            >>> update_location, _, err = client.zia.locations.update_location(
+            ...     location_id='546874',
+            ...     name=f"UpdateLocation_{random.randint(1000, 10000)}",
+            ...     description=f"NewLocation_{random.randint(1000, 10000)}",
+            ...     country='UNITED_STATES',
+            ...     tz="UNITED_STATES_AMERICA_LOS_ANGELES",
+            ...     auth_required=True,
+            ...     idle_time_in_minutes='720',
+            ...     display_time_unit="MINUTE",
+            ...     surrogate_ip=True,
+            ...     xff_forward_enabled=True,
+            ...     ofw_enabled=True,
+            ...     ips_control=True,
+            ...     profile="SERVER",
+            ...     vpn_credentials=[
+            ...         {
+            ...             "id": 22223992,
+            ...             "type": "UFQDN"
+            ...         }
+            ...     ],
+            ... )
+            >>> if err:
+            ...     print(f"Error updating location: {err}")
+            ...     return
+            ... print(f"location updated successfully: {update_location.as_dict()}")
         """
         http_method = "put".upper()
         api_url = format_url(
@@ -443,7 +487,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_location(self, location_id: int) -> tuple:
+    def delete_location(self, location_id: int) -> APIResult[None]:
         """
         Deletes the location or sub-location for the specified ID
 
@@ -455,8 +499,11 @@ class LocationsAPI(APIClient):
             :obj:`int`: Response code for the operation.
 
         Examples:
-            >>> zia.locations.delete_location('97456691')
-
+            >>> _, _, err = client.zia.locations.delete_location('123454')
+            >>> if err:
+            ...     print(f"Error deleting location: {err}")
+            ...     return
+            ... print(f"location with ID {'123454'} deleted successfully.")
         """
         http_method = "delete".upper()
         api_url = format_url(
@@ -477,7 +524,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (None, response, None)
 
-    def bulk_delete_locations(self, location_ids: list) -> tuple:
+    def bulk_delete_locations(self, location_ids: List[int]) -> APIResult[None]:
         """
         Deletes all specified Location Management from ZIA.
 
@@ -488,8 +535,12 @@ class LocationsAPI(APIClient):
             :obj:`int`: The status code for the operation.
 
         Examples:
-            >>> zia.locations.bulk_delete_locations(['111111', '222222', '333333'])
-
+            >>> location_ids_to_delete = ['8665786', '8766865']
+            ... bulk_delete_response, _, err = client.zia.locations.bulk_delete_locations(location_ids_to_delete)
+            >>> if err:
+            ...     print(f"Error in bulk deleting locations: {err}")
+            ...     return
+            ...  print(f"Bulk delete operation successful. Response: {bulk_delete_response}")
         """
         # Validate input before making the request
         if not location_ids:
@@ -525,7 +576,7 @@ class LocationsAPI(APIClient):
 
         return (response, None)
 
-    def list_sub_locations(self, location_id: int, query_params: dict = None) -> tuple:
+    def list_sub_locations(self, location_id: int, query_params: Optional[dict] = None) -> APIResult[List[LocationManagement]]:
         """
         Returns sub-location information for the specified location ID.
 
@@ -560,9 +611,13 @@ class LocationsAPI(APIClient):
             :obj:`Tuple`: A list of sub-locations configured for the parent location.
 
         Examples:
-            >>> for sub_location in zia.locations.list_sub_locations('97456691'):
-            ...    pprint(sub_location)
-
+            >>> locations_list, _, err = client.zia.locations.list_sub_locations()
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -595,7 +650,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_locations_lite(self, query_params=None) -> tuple:
+    def list_locations_lite(self, query_params: Optional[dict] = None) -> APIResult[List[LocationManagement]]:
         """
         Returns only the name and ID of all configured locations.
 
@@ -630,19 +685,13 @@ class LocationsAPI(APIClient):
         Examples:
             List locations with default settings:
 
-            >>> for location in zia.locations.list_locations_lite():
-            ...    print(location)
-
-            List locations, limiting to a maximum of 10 items:
-
-            >>> for location in zia.locations.list_locations_lite(max_items=10):
-            ...    print(location)
-
-            List locations, returning 200 items per page for a maximum of 2 pages:
-
-            >>> for location in zia.locations.list_locations_lite(page_size=200, max_pages=2):
-            ...    print(location)
-
+            >>> locations_list, _, err = client.zia.locations.list_locations_lite()
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -675,7 +724,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_location_groups(self, query_params=None) -> tuple:
+    def list_location_groups(self, query_params: Optional[dict] = None) -> APIResult[List[LocationGroup]]:
         """
         Return a list of location groups in ZIA.
 
@@ -687,13 +736,14 @@ class LocationsAPI(APIClient):
                 ``[query_params.page_size]`` {int}: Specifies the page size.
                     The default size is 100, but the maximum size is 1000.
 
-                ``[query_params.search]`` {str}: Search string for filtering results.
-                ``[query_params.group_type]`` {str}: The location group's type (i.e., Static or Dynamic).
-                ``[query_params.name]`` {str}: The location group's name.
-                ``[query_params.last_mod_user]`` {str}: The location group's name.
-                ``[query_params.version]`` {int}: The version parameter is for Zscaler internal use only.
-                ``[query_params.comments]`` {str}:  Additional comments or information about the location group.
-                ``[query_params.location_id]`` {int}:  The unique identifier for a location within a location group.
+                ``[query_params.search]`` {str}: Search string for filtering results
+                ``[query_params.group_type]`` {str}: The location group's type (i.e., Static or Dynamic)
+                ``[query_params.name]`` {str}: The location group's name
+                ``[query_params.last_mod_user]`` {str}: The location group's name
+                ``[query_params.version]`` {int}: The version parameter is for Zscaler internal use only
+                ``[query_params.comments]`` {str}:  Additional comments or information about the location group
+                ``[query_params.location_id]`` {int}:  The unique identifier for a location within a location group
+                ``[query_params.fetch_locations]`` {bool}:  Fetches locations associated with the group.
 
         Keyword Args:
 
@@ -702,7 +752,14 @@ class LocationsAPI(APIClient):
 
         Examples:
             Get a list of all configured location groups:
-            >>> location, _, error = zia.locations.list_location_groups()
+
+            >>> locations_list, _, err = client.zia.locations.list_location_groups()
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -735,7 +792,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_location_group(self, group_id: int) -> tuple:
+    def get_location_group(self, group_id: int) -> APIResult[LocationGroup]:
         """
         Fetches a specific location group for the specified ID.
 
@@ -744,6 +801,15 @@ class LocationsAPI(APIClient):
 
         Returns:
             tuple: A tuple containing (Rule Label instance, Response, error).
+
+        Examples:
+            Get a list of all configured location groups:
+
+            >>> fetched_location, _, err = client.zia.locations.get_location_group('87687')
+            >>> if err:
+            ...     print(f"Error fetching location by ID: {err}")
+            ...     return
+            ... print(f"Fetched location by ID: {fetched_location.as_dict()}")
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -771,7 +837,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_location_groups_lite(self, query_params=None) -> tuple:
+    def list_location_groups_lite(self, query_params: Optional[dict] = None) -> APIResult[List[LocationGroup]]:
         """
         Returns a list of location groups (lite version) by their ID where only name and ID is returned in ZIA.
 
@@ -791,7 +857,14 @@ class LocationsAPI(APIClient):
 
         Examples:
             Get a list of all configured location groups:
-            >>> location, _, error = zia.locations.list_location_groups_lite()
+
+            >>> locations_list, _, err = client.zia.locations.list_location_groups_lite()
+            >>> if err:
+            ...     print(f"Error listing locations: {err}")
+            ...     return
+            ... print(f"Total locations found: {len(locations_list)}")
+            ... for location in locations_list:
+            ...     print(location.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -824,7 +897,7 @@ class LocationsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_location_groups_count(self, query_params=None) -> tuple:
+    def list_location_groups_count(self, query_params: Optional[dict] = None) -> APIResult[int]:
         """
         Returns a list of location groups for your organization.
 
@@ -843,7 +916,12 @@ class LocationsAPI(APIClient):
 
         Examples:
             Gets the list of location groups for your organization:
-            >>> location = zia.locations.list_location_groups_count(group_type='Static', name='Corporate')
+
+            >>> count, _, error = client.zia.locations.list_location_groups_count()
+            >>> if error:
+            ...     print(f"Error fetching location group count: {error}")
+            ...     return
+            ... print(f"Total location groups found: {count}")
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -879,7 +957,7 @@ class LocationsAPI(APIClient):
         except Exception as error:
             return (None, response, error)
 
-    def list_region_geo_coordinates(self, latitude: float, longitude: float) -> tuple:
+    def list_region_geo_coordinates(self, latitude: float, longitude: float) -> APIResult[RegionInfo]:
         """
         Retrieves the geographical data of the region or city that is located in the specified latitude and longitude
         coordinates. The geographical data includes the city name, state, country, geographical ID of the city and
@@ -893,16 +971,18 @@ class LocationsAPI(APIClient):
             :obj:`tuple`: The geographical data of the region or city that is located in the specified coordinates.
 
         Examples:
-            Get the geographical data of the region or city that is located in the specified coordinates::
+            Get the geographical data of the region or city that is located in the specified coordinates:
 
-                print(zia.locations.get_geo_by_coordinates(37.3860517, -122.0838511))
-
+            >>> fetched_ip, _, error = client.zia.locations.list_region_geo_coordinates(
+            ...     latitude = "37.3860517", longitude = "-122.0838511")
+            >>> if error:
+            ...     print(f"Error fetching coordinates by latitude and longitude: {error}")
+            ...     return
+            ... print(f"Fetched coordinates by latitude and longitude: {fetched_ip.as_dict()}")
         """
-        # Validate that both latitude and longitude are provided
         if latitude is None or longitude is None:
             return (None, None, ValueError("Both latitude and longitude must be provided"))
 
-        # Define the HTTP method and API endpoint
         http_method = "get".upper()
         api_url = format_url(
             f"""
@@ -911,7 +991,6 @@ class LocationsAPI(APIClient):
         """
         )
 
-        # Build query parameters with latitude and longitude
         query_params = {"latitude": latitude, "longitude": longitude}
 
         body = {}
@@ -924,19 +1003,19 @@ class LocationsAPI(APIClient):
         if error:
             return (None, None, error)
 
-        response, error = self._request_executor.execute(request)
+        response, error = self._request_executor.execute(request, RegionInfo)
 
         if error:
             return (None, response, error)
 
         try:
-            result = self.form_response_body(response.get_body())
+            result = RegionInfo(self.form_response_body(response.get_body()))
         except Exception as error:
             return (None, response, error)
 
         return (result, response, None)
 
-    def get_geo_by_ip(self, ip: str) -> tuple:
+    def get_geo_by_ip(self, ip: str) -> APIResult[RegionInfo]:
         """
         Retrieves the geographical data of the region or city that is located in the specified IP address. The
         geographical data includes the city name, state, country, geographical ID of the city and state, etc.
@@ -948,15 +1027,17 @@ class LocationsAPI(APIClient):
             :obj:`tuple`: The geographical data of the region or city that is located in the specified IP address.
 
         Examples:
-            Get the geographical data of the region or city that is located in the specified IP address::
+            Get the geographical data of the region or city that is located in the specified IP address:
 
-                print(zia.locations.get_geo_by_ip("8.8.8.8"))
+            >>> fetched_ip, _, error = client.zia.locations.get_geo_by_ip("8.8.8.8")
+            >>> if error:
+            ...     print(f"Error fetching geo by IP: {error}")
+            ...     return
+            ... print(f"Fetched geo by IP: {fetched_ip.as_dict()}")
         """
-        # Validate that IP is provided
         if not ip:
             return (None, None, ValueError("IP address must be provided"))
 
-        # Define the HTTP method and API endpoint
         http_method = "get".upper()
         api_url = format_url(
             f"""
@@ -975,19 +1056,19 @@ class LocationsAPI(APIClient):
         if error:
             return (None, None, error)
 
-        response, error = self._request_executor.execute(request)
+        response, error = self._request_executor.execute(request, RegionInfo)
 
         if error:
             return (None, response, error)
 
         try:
-            result = self.form_response_body(response.get_body())
+            result = RegionInfo(self.form_response_body(response.get_body()))
         except Exception as error:
             return (None, response, error)
 
         return (result, response, None)
 
-    def list_cities_by_name(self, query_params=None) -> tuple:
+    def list_cities_by_name(self, query_params: Optional[dict] = None) -> APIResult[List[RegionInfo]]:
         """
         Retrieves the list of cities (along with their geographical data) that match the prefix search.
         The geographical data includes the latitude and longitude coordinates of the city, geographical
@@ -1007,13 +1088,15 @@ class LocationsAPI(APIClient):
             :obj:`tuple`: A list of dictionaries containing the cities' geographical data and the raw response.
 
         Examples:
-            Get the list of cities (along with their geographical data) that match the prefix search::
+            Get the list of cities (along with their geographical data) that match the prefix search:
 
-                result, response, error = zia.locations.list_cities_by_name(
-                    query_params={"prefix": "San Jose"})
-                if not error:
-                    for city in result:
-                        print(city)
+            >>> city_list, _, error = client.zia.locations.list_cities_by_name(query_params={"prefix": "San Jose"})
+            >>> if error:
+            ...     print(f"Error listing cities: {error}")
+            ...     return
+            ... print(f"Total cities found: {len(city_list)}")
+            ... for city in city_list:
+            ...     print(city.as_dict())
 
         Notes:
             Very broad or generic search terms may return a large number of results which can take a long time to be
@@ -1048,7 +1131,53 @@ class LocationsAPI(APIClient):
         try:
             result = []
             for item in response.get_results():
-                result.append(self.form_response_body(item))
+                result.append(RegionInfo(self.form_response_body(item)))
+        except Exception as error:
+            return (None, response, error)
+        return (result, response, None)
+
+    def get_supported_countries(self) -> APIResult[List[str]]:
+        """
+        Retrieves the list of countries supported in location configuration
+        Note: The response shows the current list of supported values in an Enum list.
+        However, this list might vary if new entries are added or existing values are
+        modified and the request always returns the latest information available about the countries.
+
+        Args:
+
+        Returns:
+           tuple: A tuple containing (Location instance, Response, error).
+
+        Examples:
+            >>> fetched_location, _, err = client.zia.locations.get_location(updated_location.id)
+            >>> if err:
+            ...     print(f"Error fetching location by ID: {err}")
+            ...     return
+            ... print(f"Fetched location by ID: {fetched_location.as_dict()}")
+        """
+        http_method = "get".upper()
+        api_url = format_url(
+            f"""
+            {self._zia_base_endpoint}
+            /locations/supportedCountries
+        """
+        )
+
+        body = {}
+        headers = {}
+
+        request, error = self._request_executor.create_request(http_method, api_url, body, headers)
+
+        if error:
+            return (None, None, error)
+
+        response, error = self._request_executor.execute(request)
+
+        if error:
+            return (None, response, error)
+
+        try:
+            result = (self.form_response_body(response.get_body()))
         except Exception as error:
             return (None, response, error)
         return (result, response, None)

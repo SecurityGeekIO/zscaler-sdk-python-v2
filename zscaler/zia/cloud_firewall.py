@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.request_executor import RequestExecutor
 from zscaler.api_client import APIClient
 from zscaler.zia.models.cloud_firewall_destination_groups import IPDestinationGroups
@@ -24,17 +25,18 @@ from zscaler.zia.models.cloud_firewall_nw_service_groups import NetworkServiceGr
 from zscaler.zia.models.cloud_firewall_nw_service import NetworkServices
 from zscaler.zia.models.cloud_firewall_time_windows import TimeWindows
 from zscaler.utils import format_url, transform_common_id_fields, reformat_params
+from zscaler.types import APIResult
 
 
 class FirewallResourcesAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
-    def list_ip_destination_groups(self, exclude_type: str = None, query_params=None) -> tuple:
+    def list_ip_destination_groups(self, exclude_type: str = None, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Returns a list of IP Destination Groups.
 
@@ -116,7 +118,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_ipv6_destination_groups(self, exclude_type: str = None, query_params=None) -> tuple:
+    def list_ipv6_destination_groups(self, exclude_type: str = None, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Lists IPv6 Destination Groups name and ID  all IPv6 Source Groups.
         `Note`: User-defined groups for IPv6 addresses are currently not supported,
@@ -200,7 +202,11 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_ip_destination_groups_lite(self, exclude_type: str = None, query_params=None) -> tuple:
+    def list_ip_destination_groups_lite(
+        self,
+        exclude_type: str = None,
+        query_params: Optional[dict] = None
+    ) -> APIResult[dict]:
         """
         Lists IP Destination Groups name and ID  all IP Destination Groups.
         This endpoint retrieves only IPv4 destination address groups.
@@ -290,7 +296,11 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def list_ipv6_destination_groups_lite(self, exclude_type: str = None, query_params=None) -> tuple:
+    def list_ipv6_destination_groups_lite(
+        self,
+        exclude_type: str = None,
+        query_params: Optional[dict] = None
+    ) -> APIResult[dict]:
         """
         Lists IPv6 Destination Groups name and ID  all IPv6 Source Groups.
         `Note`: User-defined groups for IPv6 addresses are currently not supported,
@@ -381,7 +391,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_ip_destination_group(self, group_id: int) -> tuple:
+    def get_ip_destination_group(self, group_id: int) -> APIResult[dict]:
         """
         Returns information on the specified IP Destination Group.
 
@@ -426,7 +436,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_ip_destination_group(self, **kwargs) -> tuple:
+    def add_ip_destination_group(self, **kwargs) -> APIResult[dict]:
         """
         Adds a new IP Destination Group.
 
@@ -435,11 +445,11 @@ class FirewallResourcesAPI(APIClient):
             **kwargs: Optional keyword args.
 
         Keyword Args:
-            type (str): Destination IP group type. Allowed values are DSTN_IP and DSTN_FQDN.
-            addresses (list): Destination IP addresses or FQDNs within the group.
             description (str): Additional information about the destination IP group.
-            ip_categories (list): Destination IP address URL categories.
-            countries (list): Destination IP address counties.
+            type (str): Destination IP group type. Allowed values are DSTN_IP and DSTN_FQDN, DSTN_DOMAIN, DSTN_OTHER.
+            addresses (list): Destination IP addresses or FQDNs within the group.
+            ip_categories (list): Destination IP address URL categories. Note: Only Custom categories allowed.
+            countries (list): Destination IP address counties. i.e COUNTRY_CA, COUNTRY_US.
 
         Returns:
             :obj:`Tuple`: The newly created IP Destination Group resource record.
@@ -447,23 +457,42 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Add a Destination IP Group with IP addresses:
 
-            >>> zia.cloud_firewall.add_ip_destination_group(name='Destination Group - IP',
-            ...    addresses=['203.0.113.0/25', '203.0.113.131'],
-            ...    type='DSTN_IP')
+            >>> added_group, _, error = client.zia.cloud_firewall.add_ip_destination_group(
+            ...     name=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     description=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     addresses=["192.168.1.1", "192.168.1.2"],
+            ...     type='DSTN_IP',
+            ... )
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
 
             Add a Destination IP Group with FQDN:
 
-            >>> zia.cloud_firewall.add_ip_destination_group(name='Destination Group - FQDN',
+            >>> added_group, _, error = client.zia.cloud_firewall.add_ip_destination_group(
+            ...    name=f"AddNewGroup_{random.randint(1000, 10000)}",
             ...    description='Covers domains for Example Inc.',
             ...    addresses=['example.com', 'example.edu'],
-            ...    type='DSTN_FQDN')
+            ...    type='DSTN_FQDN',
+            ... )
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
 
-            Add a Destionation IP Group for the US:
+            Add a Destination IP Group with country and url category for the US:
 
-            >>> zia.cloud_firewall.add_ip_destination_group(name='Destination Group - US',
-            ...    description='Covers the US',
-            ...    countries=['COUNTRY_US'])
-
+            >>> added_group, _, error = client.zia.cloud_firewall.add_ip_destination_group(
+            ...    name=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...    description='Covers domains for Example Inc.',
+            ...    type='DSTN_OTHER',
+            ...    countries=['COUNTRY_US']),
+            ...    ip_categories=['CUSTOM_01']),
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -495,20 +524,33 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_ip_destination_group(self, group_id: str, **kwargs) -> tuple:
+    def update_ip_destination_group(
+        self,
+        group_id: str,
+        query_params: Optional[dict] = None,
+        **kwargs
+    ) -> APIResult[dict]:
         """
         Updates the specified IP Destination Group.
 
         Args:
+            query_params (dict):
+                Map of query parameters for the request.
+
+                ``[query_params.override]`` (bool): Indicates whether the IPs must be overridden.
+                    When set to false, the IPs are appended
+                    Else the existing IPs are overridden. The default value is true.
+
             group_id (str): The unique ID of the IP Destination Group.
             **kwargs: Optional keyword args.
 
         Keyword Args:
             name (str): The name of the IP Destination Group.
+            description (str): Additional information about the destination IP group.
+            type (str): Destination IP group type. Allowed values are DSTN_IP and DSTN_FQDN, DSTN_DOMAIN, DSTN_OTHER.
             addresses (list): Destination IP addresses or FQDNs within the group.
-            description (str): Additional information about the IP Destination Group.
-            ip_categories (list): Destination IP address URL categories.
-            countries (list): Destination IP address countries.
+            ip_categories (list): Destination IP address URL categories. Note: Only Custom URL categories allowed.
+            countries (list): Destination IP address counties. i.e COUNTRY_CA, COUNTRY_US.
 
         Returns:
             :obj:`Tuple`: The updated IP Destination Group resource record.
@@ -516,15 +558,45 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Update the name of an IP Destination Group:
 
-            >>> zia.cloud_firewall.update_ip_destination_group('9032667',
-            ...    name="Updated IP Destination Group")
+            >>> updated_group, _, error = client.zia.cloud_firewall.update_ip_destination_group(
+            ...     group_id='452125',
+            ...     name=f"UpdateGroup {random.randint(1000, 10000)}",
+            ...     description=f"UpdateGroup {random.randint(1000, 10000)}",
+            ...     addresses=["192.168.1.1", "192.168.1.2"],
+            ...     type="DSTN_IP"
+            ... )
+            >>> if error:
+            ...     print(f"Error updating group: {error}")
+            ...     return
+            ... print(f"Group updated successfully: {updated_group.as_dict()}")
 
             Update the description and FQDNs for an IP Destination Group:
 
-            >>> zia.cloud_firewall.update_ip_destination_group('9032668',
-            ...    description="Tech News",
-            ...    addresses=['arstechnica.com', 'slashdot.org'])
+            >>> updated_group, _, error = client.zia.cloud_firewall.update_ip_destination_group(
+            ...     group_id='452125',
+            ...     name=f"UpdateGroup_{random.randint(1000, 10000)}",
+            ...     description=f"UpdateGroup {random.randint(1000, 10000)}",
+            ...     addresses=['arstechnica.com', 'slashdot.org'],
+            ...     type="DSTN_FQDN",
+            ... )
+            >>> if error:
+            ...     print(f"Error updating group: {error}")
+            ...     return
+            ... print(f"Group updated successfully: {updated_group.as_dict()}")
 
+            Update a Destination IP Group with country and url category for the US:
+
+            >>> updated_group, _, error = client.zia.cloud_firewall.update_ip_destination_group(
+            ...    group_id='452125',
+            ...    name=f"UpdateGroup_{random.randint(1000, 10000)}",
+            ...    description=f"UpdateGroup_{random.randint(1000, 10000)}",
+            ...    type='DSTN_OTHER',
+            ...    countries=['COUNTRY_CA']),
+            ...    ip_categories=['CUSTOM_01']),
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
         """
         http_method = "put".upper()
         api_url = format_url(
@@ -552,7 +624,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_ip_destination_group(self, group_id: int) -> tuple:
+    def delete_ip_destination_group(self, group_id: int) -> APIResult[dict]:
         """
         Deletes the specified IP Destination Group.
 
@@ -563,11 +635,11 @@ class FirewallResourcesAPI(APIClient):
             :obj:`int`: The status code of the operation.
 
         Examples:
-            >>> _, response, error = client.zia.cloud_firewall.delete_ip_destination_group(updated_group.id)
-            ... if error:
+            >>> _, _, error = client.zia.cloud_firewall.delete_ip_destination_group('18382907')
+            >>> if error:
             ...     print(f"Error deleting group: {error}")
-            ... return
-
+            ...     return
+            ... print(f"Group with ID {updated_group.id} deleted successfully.")
         """
         http_method = "delete".upper()
         api_url = format_url(
@@ -590,8 +662,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_ip_source_groups(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         List IP Source Groups in your organization.
 
@@ -658,8 +730,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_ipv6_source_groups(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         List IPv6 Source Groups in your organization.
         `Note`: User-defined groups for IPv6 addresses are currently not supported,
@@ -728,8 +800,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_ip_source_groups_lite(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists IP Source Groups name and ID  all IP Source Groups.
         This endpoint retrieves only IPv4 source address groups.
@@ -803,8 +875,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_ipv6_source_groups_lite(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists IPv6 Source Groups name and ID all IPv6 Source Groups.
         `Note`: User-defined groups for IPv6 addresses are currently not supported,
@@ -880,7 +952,7 @@ class FirewallResourcesAPI(APIClient):
     def get_ip_source_group(
         self,
         group_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns information for the specified IP Source Group.
 
@@ -922,13 +994,13 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_ip_source_group(self, **kwargs) -> tuple:
+    def add_ip_source_group(self, **kwargs) -> APIResult[dict]:
         """
         Adds a new IP Source Group.
 
         Args:
             name (str): The name of the IP Source Group.
-            ip_addresses (str): The list of IP addresses for the IP Source Group.
+            ip_addresses (list): The list of IP addresses for the IP Source Group.
             description (str): Additional information for the IP Source Group.
 
         Returns:
@@ -937,10 +1009,15 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Add a new IP Source Group:
 
-            >>> zia.cloud_firewall.add_ip_source_group(name='My IP Source Group',
-            ...    ip_addresses=['198.51.100.0/24', '192.0.2.1'],
-            ...    description='Contains the IP addresses for the local network.')
-
+            >>> added_group, _, error = client.zia.cloud_firewall.add_ip_source_group(
+            ...     name=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     description=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     ip_addresses=["192.168.1.1", "192.168.1.2"],
+            ... )
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -971,7 +1048,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_ip_source_group(self, group_id: int, **kwargs) -> tuple:
+    def update_ip_source_group(self, group_id: int, **kwargs) -> APIResult[dict]:
         """
         Update an IP Source Group.
 
@@ -990,16 +1067,18 @@ class FirewallResourcesAPI(APIClient):
             :obj:`Tuple`: The updated IP Source Group resource record.
 
         Examples:
-            Update the name of an IP Source Group:
 
-            >>> zia.cloud_firewall.update_ip_source_group('9032674',
-            ...    name='Updated Name')
+            Update ip_addresses list of the IP Source Group:
 
-            Update the description and IP addresses of an IP Source Group:
-
-            >>> zia.cloud_firewall.update_ip_source_group('9032674',
-            ...    description='Local subnets, updated on 3 JUL 21'
-            ...    ip_addresses=['192.0.2.0/29', '192.0.2.8/29', '192.0.2.128/25'])
+            >>> update_group, _, error = client.zia.cloud_firewall.add_ip_source_group(
+            ...     name=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...     description=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...     ip_addresses=["192.168.1.1", "192.168.1.2", "192.168.1.4"],
+            ... )
+            >>> if error:
+            ...     print(f"Error updating group: {error}")
+            ...     return
+            ... print(f"Group updated successfully: {update_group.as_dict()}")
 
         """
         http_method = "put".upper()
@@ -1032,7 +1111,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_ip_source_group(self, group_id: int) -> tuple:
+    def delete_ip_source_group(self, group_id: int) -> APIResult[dict]:
         """
         Deletes an IP Source Group.
 
@@ -1043,11 +1122,11 @@ class FirewallResourcesAPI(APIClient):
             :obj:`int`: The status code for the operation.
 
         Examples:
-            >>> _, response, error = client.zia.cloud_firewall.delete_ip_source_group(updated_group.id)
-            ... if error:
+            >>> _, _, error = client.zia.cloud_firewall.delete_ip_source_group('18382907')
+            >>> if error:
             ...     print(f"Error deleting group: {error}")
-            ... return
-
+            ...     return
+            ... print(f"Group with ID 18382907 deleted successfully.")
         """
         http_method = "delete".upper()
         api_url = format_url(
@@ -1070,8 +1149,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_network_app_groups(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         List Network Application Groups in your organization.
 
@@ -1104,7 +1183,6 @@ class FirewallResourcesAPI(APIClient):
             ... print(f"Total groups found: {len(group_list)}")
             ... for group in group_list:
             ...     print(group.as_dict())
-
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -1140,7 +1218,7 @@ class FirewallResourcesAPI(APIClient):
     def get_network_app_group(
         self,
         group_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns information for the specified Network Application Group.
 
@@ -1185,7 +1263,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_network_app_group(self, **kwargs) -> tuple:
+    def add_network_app_group(self, **kwargs) -> APIResult[dict]:
         """
         Adds a new Network Application Group.
 
@@ -1200,10 +1278,15 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Add a new Network Application Group:
 
-            >>> zia.cloud_firewall.add_network_app_group(name='New Network Application Group',
-            ...    network_applications=['SALESFORCE', 'GOOGLEANALYTICS', 'OFFICE365'],
-            ...    description='Additional information about the Network Application Group.')
-
+            >>> added_group, _, error = client.zia.cloud_firewall.add_network_app_group(
+            ...     name=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     description=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...     network_applications=['SALESFORCE', 'GOOGLEANALYTICS', 'OFFICE365'],
+            ... )
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -1235,7 +1318,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_network_app_group(self, group_id: int, **kwargs) -> tuple:
+    def update_network_app_group(self, group_id: int, **kwargs) -> APIResult[dict]:
         """
         Update an Network Application Group.
 
@@ -1255,14 +1338,15 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Update the name of an Network Application Group:
 
-            >>> zia.cloud_firewall.update_network_app_group('9032674',
-            ...    name='Updated Network Application Group Name')
-
-            Update the description and applications for a Network Application Group:
-
-            >>> zia.cloud_firewall.update_network_app_group('9032674',
-            ...    description='Network Application Group, updated on May 27, 2023'
-            ...    network_applications=['SALESFORCE', 'GOOGLEANALYTICS', 'OFFICE365'])
+            >>> update_group, _, error = client.zia.cloud_firewall.add_network_app_group(
+            ...     name=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...     description=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...     network_applications=['SALESFORCE', 'GOOGLEANALYTICS'],
+            ... )
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {update_group.as_dict()}")
 
         """
         http_method = "put".upper()
@@ -1294,7 +1378,7 @@ class FirewallResourcesAPI(APIClient):
     def delete_network_app_group(
         self,
         group_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Deletes the specified Network Application Group.
 
@@ -1305,11 +1389,11 @@ class FirewallResourcesAPI(APIClient):
             :obj:`int`: The response code for the operation.
 
         Examples:
-            >>> _, response, error = client.zia.cloud_firewall.delete_network_app_group('18382907')
-            ... if error:
+            >>> _, _, error = client.zia.cloud_firewall.delete_network_app_group('18382907')
+            >>> if error:
             ...     print(f"Error deleting group: {error}")
             ...     return
-
+            ... print(f"Group with ID {updated_group.id} deleted successfully.")
         """
         http_method = "delete".upper()
         api_url = format_url(
@@ -1332,8 +1416,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_network_apps(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists Network Applications in your organization with pagination.
         A subset of Network Applications can be returned that match a supported
@@ -1405,7 +1489,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_network_app(self, app_id: int) -> tuple:
+    def get_network_app(self, app_id: int) -> APIResult[dict]:
         """
         Returns information for the specified Network Application.
 
@@ -1448,8 +1532,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_network_svc_groups(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists network service groups in your organization with pagination.
         A subset of network service groups can be returned that match a supported
@@ -1519,8 +1603,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_network_svc_groups_lite(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists Network Service Groups name and ID  all network service groups.
         If the `search` parameter is provided, the function filters the rules client-side.
@@ -1592,7 +1676,7 @@ class FirewallResourcesAPI(APIClient):
 
         return (results, response, None)
 
-    def get_network_svc_group(self, group_id: int) -> tuple:
+    def get_network_svc_group(self, group_id: int) -> APIResult[dict]:
         """
         Returns information for the specified Network Service Group.
 
@@ -1635,7 +1719,7 @@ class FirewallResourcesAPI(APIClient):
 
         return (result, response, None)
 
-    def add_network_svc_group(self, **kwargs) -> tuple:
+    def add_network_svc_group(self, **kwargs) -> APIResult[dict]:
         """
         Adds a new Network Service Group.
 
@@ -1650,10 +1734,14 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Add a new Network Service Group:
 
-            >>> zia.cloud_firewall.add_network_svc_group(name='New Network Service Group',
+            >>> added_group, _, error = client.zia.cloud_firewall.add_network_svc_group(
+            ...    name=f"AddNewGroup_{random.randint(1000, 10000)}",
+            ...    description=f"AddNewGroup_{random.randint(1000, 10000)}",
             ...    service_ids=['159143', '159144', '159145'],
-            ...    description='Group for the new Network Service.')
-
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {added_group.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -1676,7 +1764,6 @@ class FirewallResourcesAPI(APIClient):
         if error:
             return (None, None, error)
 
-        # Execute the request
         response, error = self._request_executor.execute(request, NetworkServiceGroups)
 
         if error:
@@ -1688,7 +1775,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_network_svc_group(self, group_id: int, **kwargs) -> tuple:
+    def update_network_svc_group(self, group_id: int, **kwargs) -> APIResult[dict]:
         """
         Update a Network Service Group.
 
@@ -1707,10 +1794,14 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Update the name Network Service Group:
 
-            >>> zia.cloud_firewall.update_network_svc_group(name='Update Network Service Group',
-            ...    service_ids=['159143', '159144', '159145'],
-            ...    description='Group for the new Network Service.')
-
+            >>> update_group, _, error = client.zia.cloud_firewall.update_network_svc_group(
+            ...    name=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...    description=f"UpdateNewGroup_{random.randint(1000, 10000)}",
+            ...    service_ids=['159143', '159144'],
+            >>> if error:
+            ...     print(f"Error adding group: {error}")
+            ...     return
+            ... print(f"Group added successfully: {update_group.as_dict()}")
         """
         http_method = "put".upper()
         api_url = format_url(
@@ -1724,7 +1815,6 @@ class FirewallResourcesAPI(APIClient):
 
         transform_common_id_fields(reformat_params, body, body)
 
-        # Create the request
         request, error = self._request_executor.create_request(
             method=http_method,
             endpoint=api_url,
@@ -1744,7 +1834,7 @@ class FirewallResourcesAPI(APIClient):
     def delete_network_svc_group(
         self,
         group_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Deletes the specified Network Service Group.
 
@@ -1755,10 +1845,11 @@ class FirewallResourcesAPI(APIClient):
             :obj:`int`: The response code for the operation.
 
         Examples:
-            >>> _, response, error = client.zia.cloud_firewall.delete_network_svc_group(updated_group.id)
-            ... if error:
+            >>> _, _, error = client.zia.cloud_firewall.delete_network_svc_group('18382907')
+            >>> if error:
             ...     print(f"Error deleting group: {error}")
-            ... return
+            ...     return
+            ... print(f"Group with ID {updated_group.id} deleted successfully.")
 
         """
         http_method = "delete".upper()
@@ -1780,7 +1871,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (None, response, None)
 
-    def list_network_services(self, query_params=None) -> tuple:
+    def list_network_services(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Lists network services in your organization with pagination.
         A subset of network services  can be returned that match a supported
@@ -1803,7 +1894,7 @@ class FirewallResourcesAPI(APIClient):
             Gets a list of all network services.
 
             >>> service_list, response, error = zia.cloud_firewall.list_network_services():
-            ... if error:
+            >>> if error:
             ...     print(f"Error listing network services: {error}")
             ...     return
             ... print(f"Total network services found: {len(service_list)}")
@@ -1853,8 +1944,8 @@ class FirewallResourcesAPI(APIClient):
 
     def list_network_services_lite(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         Lists network services name and ID all network services.
         A subset of network service groups can be returned that match a supported
@@ -1930,7 +2021,7 @@ class FirewallResourcesAPI(APIClient):
 
         return (results, response, None)
 
-    def get_network_service(self, service_id: int) -> tuple:
+    def get_network_service(self, service_id: int) -> APIResult[dict]:
         """
         Returns information for the specified Network Service.
 
@@ -1975,9 +2066,9 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_network_service(self, ports: list = None, **kwargs) -> tuple:
+    def add_network_service(self, ports: list = None, **kwargs) -> APIResult[dict]:
         """
-        Adds a new Network Service.
+        Adds a new Network Service
 
         Args:
             name: The name of the Network Service
@@ -2002,24 +2093,21 @@ class FirewallResourcesAPI(APIClient):
             :obj:`Tuple`: The newly created Network Service resource record.
 
         Examples:
-            Add Network Service for Microsoft Exchange:
 
-            >>> zia.cloud_firewall.add_network_service('MS LDAP',
-            ...    description='Covers all ports used by MS LDAP',
-            ...    ports=[
-            ...        ('dest', 'tcp', '389'),
-            ...        ('dest', 'udp', '389'),
-            ...        ('dest', 'tcp', '636'),
-            ...        ('dest', 'tcp', '3268', '3269')])
+            Add Network Services:
 
-            Add Network Service designed to match inbound SSH traffic:
-
-            >>> zia.cloud_firewall.add_network_service('Inbound SSH',
-            ...    description='Inbound SSH',
-            ...    ports=[
-            ...        ('src', 'tcp', '22'),
-            ...        ('dest', 'tcp', '1024', '65535')])
-
+            >>> added_service, _, error = client.zia.cloud_firewall.add_network_service(
+            ...     name=f"NewService {random.randint(1000, 10000)}",
+            ...     description=f"NewService {random.randint(1000, 10000)}",
+            ...     ports=[
+            ...         ('dest', 'tcp', '389'),
+            ...         ('dest', 'udp', '389'),
+            ...         ('dest', 'tcp', '636'),
+            ...         ('dest', 'tcp', '3268', '3269')])
+            >>> if error:
+            ...     print(f"Error adding network services: {error}")
+            ...     return
+            ... print(f"Service added successfully: {added_service.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -2047,7 +2135,6 @@ class FirewallResourcesAPI(APIClient):
         if error:
             return (None, None, error)
 
-        # Execute the request
         response, error = self._request_executor.execute(request, NetworkServices)
 
         if error:
@@ -2059,7 +2146,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_network_service(self, service_id: str, ports: list = None, **kwargs) -> tuple:
+    def update_network_service(self, service_id: str, ports: list = None, **kwargs) -> APIResult[dict]:
         """
         Updates the specified Network Service.
 
@@ -2090,15 +2177,18 @@ class FirewallResourcesAPI(APIClient):
         Examples:
             Update the name and description for a Network Service:
 
-            >>> zia.cloud_firewall.update_network_service('959093',
-            ...    name='MS Exchange',
-            ...    description='All ports related to the MS Exchange service.')
-
-            Updates the ports for a Network Service, leaving other fields intact:
-
-            >>> zia.cloud_firewall.update_network_service('959093',
-            ...    ports=[
-            ...        ('dest', 'tcp', '500', '510')])
+            >>> update_service, _, error = client.zia.cloud_firewall.update_network_service(
+            ...     name=f"UpdateNewService_{random.randint(1000, 10000)}",
+            ...     description=f"UpdateNewService_{random.randint(1000, 10000)}",
+            ...     ports=[
+            ...         ('dest', 'tcp', '389'),
+            ...         ('dest', 'udp', '389'),
+            ...         ('dest', 'tcp', '636'),
+            ...         ('dest', 'tcp', '3268', '3269')])
+            >>> if error:
+            ...     print(f"Error updating network services: {error}")
+            ...     return
+            ... print(f"Service updated successfully: {added_service.as_dict()}")
 
         """
         http_method = "put".upper()
@@ -2136,7 +2226,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_network_service(self, service_id: int) -> tuple:
+    def delete_network_service(self, service_id: int) -> APIResult[dict]:
         """
         Deletes the specified Network Service.
 
@@ -2147,10 +2237,11 @@ class FirewallResourcesAPI(APIClient):
             :obj:`int`: The status code for the operation.
 
         Examples:
-            >>> _, response, error = client.zia.cloud_firewall.delete_network_service(updated_group.id)
-            ... if error:
-            ...     print(f"Error deleting group: {error}")
-            ... return
+            >>> _, _, error = client.zia.cloud_firewall.delete_network_service('18382907')
+            >>> if error:
+            ...     print(f"Error deleting network service: {error}")
+            ...     return
+            ... print(f"Network service with ID 18382907 deleted successfully.")
 
         """
         http_method = "delete".upper()
@@ -2172,7 +2263,7 @@ class FirewallResourcesAPI(APIClient):
             return (None, response, error)
         return (None, response, None)
 
-    def list_time_windows(self) -> tuple:
+    def list_time_windows(self) -> APIResult[dict]:
         """
         Returns a list of time intervals used by the Firewall policy or the URL Filtering policy.
 
@@ -2213,7 +2304,7 @@ class FirewallResourcesAPI(APIClient):
 
         return (result, response, None)
 
-    def list_time_windows_lite(self) -> tuple:
+    def list_time_windows_lite(self) -> APIResult[dict]:
         """
         Returns name and ID dictionary of time intervals used by the Firewall policy or the URL Filtering policy.
 

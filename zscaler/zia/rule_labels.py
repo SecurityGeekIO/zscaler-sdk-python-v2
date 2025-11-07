@@ -14,10 +14,12 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zia.models.rule_labels import RuleLabels
 from zscaler.utils import format_url
+from zscaler.types import APIResult
 
 
 class RuleLabelsAPI(APIClient):
@@ -27,11 +29,11 @@ class RuleLabelsAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
-    def list_labels(self, query_params=None) -> tuple:
+    def list_labels(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Lists rule labels in your organization with pagination.
         A subset of rule labels  can be returned that match a supported
@@ -91,7 +93,7 @@ class RuleLabelsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_label(self, label_id: int) -> tuple:
+    def get_label(self, label_id: int) -> APIResult[dict]:
         """
         Fetches a specific rule labels by ID.
 
@@ -137,12 +139,12 @@ class RuleLabelsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_label(self, **kwargs) -> tuple:
+    def add_label(self, **kwargs) -> APIResult[dict]:
         """
         Creates a new ZIA Rule Label.
 
         Args:
-            name (str): The name of the Proxy.
+            name (str): The name of the label.
             **kwargs: Optional keyword args.
 
         Keyword Args:
@@ -155,13 +157,13 @@ class RuleLabelsAPI(APIClient):
             Add a new Rule Label :
 
             >>> added_label, _, error = client.zia.rule_labels.add_label(
-            ... name=f"RuleLabel_{random.randint(1000, 10000)}",
-            ... description=f"RuleLabel_{random.randint(1000, 10000)}",
+            ...     name=f"NewLabel_{random.randint(1000, 10000)}",
+            ...     description=f"NewLabel_{random.randint(1000, 10000)}",
             ... )
             >>> if error:
-            ...     print(f"Error adding Rule Label: {error}")
+            ...     print(f"Error adding label: {error}")
             ...     return
-            ... print(f"Rule Label added successfully: {added_profile.as_dict()}")
+            ... print(f"Label added successfully: {added_label.as_dict()}")
         """
         http_method = "post".upper()
         api_url = format_url(
@@ -192,7 +194,7 @@ class RuleLabelsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_label(self, label_id: int, **kwargs) -> tuple:
+    def update_label(self, label_id: int, **kwargs) -> APIResult[dict]:
         """
         Updates information for the specified ZIA Rule Label.
 
@@ -203,7 +205,7 @@ class RuleLabelsAPI(APIClient):
             tuple: A tuple containing the updated Rule Label, response, and error.
 
         Examples:
-            Add a new Rule Label :
+            Update an existing Rule Label :
 
             >>> updated_label, _, error = client.zia.rule_labels.add_label(
                 label_id='1524566'
@@ -222,9 +224,7 @@ class RuleLabelsAPI(APIClient):
             /ruleLabels/{label_id}
         """
         )
-        body = {}
-
-        body.update(kwargs)
+        body = kwargs
 
         request, error = self._request_executor.create_request(http_method, api_url, body, {}, {})
         if error:
@@ -240,7 +240,7 @@ class RuleLabelsAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_label(self, label_id: int) -> tuple:
+    def delete_label(self, label_id: int) -> APIResult[dict]:
         """
         Deletes the specified Rule Label.
 
@@ -251,7 +251,7 @@ class RuleLabelsAPI(APIClient):
             tuple: A tuple containing the response object and error (if any).
 
         Examples:
-            List Rule Label:
+            Delete a Rule Label:
 
             >>> _, _, error = client.zia.rule_labels.delete_label('73459')
             >>> if error:

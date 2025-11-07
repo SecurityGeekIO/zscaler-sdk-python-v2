@@ -12,6 +12,7 @@
    zs/zia/index
    zs/zpa/index
    zs/zwa/index
+   zs/zidentity/index
    zs/guides/index
 
 Official Python SDK for the Zscaler Products
@@ -55,6 +56,7 @@ across multiple products such as:
 - `ZCC API <https://help.zscaler.com/client-connector/getting-started-client-connector-api>`__
 - `ZTW API <https://help.zscaler.com/cloud-branch-connector/getting-started-cloud-branch-connector-api>`__
 - `ZWA API <https://help.zscaler.com/workflow-automation/getting-started-workflow-automation-api>`__
+- `Zidentity API <https://help.zscaler.com/zidentity/understanding-zidentity-apis>`__
 
 This SDK is designed to support the new Zscaler API framework
 `OneAPI <https://help.zscaler.com/oneapi/understanding-oneapi>`__ via a
@@ -114,8 +116,8 @@ To install the Zscaler Python SDK in your project:
 Building the SDK
 ----------------
 
-In most cases, you won’t need to build the SDK from source. If you want
-to build it yourself, you’ll need these prerequisites:
+In most cases, you won't need to build the SDK from source. If you want
+to build it yourself, you'll need these prerequisites:
 
 -  Clone the repo
 -  Install ``poetry``
@@ -157,6 +159,9 @@ You'll also need
 -  `ZWA
    API <https://help.zscaler.com/workflow-automation/getting-started-workflow-automation-api>`__
 
+-  `Zidentity
+   API <https://help.zscaler.com/zidentity/understanding-zidentity-apis>`__
+
 Usage guide
 -----------
 
@@ -197,15 +202,21 @@ version control systems. Use environment variables instead.
 Zscaler OneAPI New Framework
 ------------------------------
 
-As of the publication of SDK version => 0.20.x, OneAPI is available for
+As of the publication of SDK version => 1.7.0.x, OneAPI is available for
 programmatic interaction with the following products:
 
+-  `ZCC
+   API <https://help.zscaler.com/client-connector/zscaler-client-connector-api/api-developer-reference-guide/reference-guide>`__
+-  `ZDX
+   API <https://help.zscaler.com/zdx/zdx-api/api-developer-reference-guide/reference-guide>`__
 -  `ZIA
    API <https://help.zscaler.com/oneapi/understanding-oneapi#:~:text=managed%20using%20OneAPI.-,ZIA%20API,-Zscaler%20Internet%20Access>`__
 -  `ZPA
    API <https://help.zscaler.com/oneapi/understanding-oneapi#:~:text=Workload%20Groups-,ZPA%20API,-Zscaler%20Private%20Access>`__
--  `Zscaler Client Connector
-   API <https://help.zscaler.com/oneapi/understanding-oneapi#:~:text=Version%20Profiles-,Zscaler%20Client%20Connector%20API,-Zscaler%20Client%20Connector>`__
+-  `ZTW
+   API <https://help.zscaler.com/cloud-branch-connector/zscaler-cloud-branch-connector-api/api-developer-reference-guide/reference-guide>`__
+-  `ZIdentity
+   API <https://help.zscaler.com/zidentity/api-clients>`__
 
 **NOTE** All other products such as Zscaler Cloud Connector (ZTW) and
 Zscaler Digital Experience (ZDX) are supported only via the legacy
@@ -231,10 +242,10 @@ Default Environment Variables
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 You can provide credentials via the ``ZSCALER_CLIENT_ID``,
-``ZSCALER_CLIENT_SECRET``, ``ZSCALER_VANITY_DOMAIN``, ``ZSCALER_CLOUD``
-environment variables, representing your Zidentity OneAPI credentials
-``clientId``, ``clientSecret``, ``vanityDomain`` and ``cloud``
-respectively.
+``ZSCALER_CLIENT_SECRET``, ``ZSCALER_VANITY_DOMAIN``, ``ZSCALER_CLOUD``,
+``ZSCALER_PARTNER_ID`` environment variables, representing your Zidentity
+OneAPI credentials ``clientId``, ``clientSecret``, ``vanityDomain``,
+``cloud`` and ``partnerId`` respectively.
 
 +--------------------+-------------------+----------------------------+
 | Argument           | Description       | Environment variable       |
@@ -338,7 +349,7 @@ Authenticating to Zscaler Private Access (ZPA)
 
 The authentication to Zscaler Private Access (ZPA) via the OneAPI
 framework, requires the extra attribute called ``customerId`` and
-optionally the attribute ``microtenantId``.
+optionally the attributes ``microtenantId`` and ``partnerId``.
 
 +--------------------+-------------------+----------------------------+
 | Argument           | Description       | Environment variable       |
@@ -414,6 +425,7 @@ Construct a client instance by passing your Zidentity ``clientId``,
        "cloud": "beta", # Optional when authenticating to an alternative cloud environment
        "customerId": "", # Optional parameter. Required only when using ZPA
        "microtenantId": "", # Optional parameter. Required only when using ZPA with Microtenant
+       "partnerId": "", # Optional parameter. When provided, automatically includes x-partner-id header in all requests
        "logging": {"enabled": False, "verbose": False},
    }
 
@@ -452,6 +464,7 @@ OneAPI Client ID and Private Key Authentication
        "cloud": "beta", # Optional when authenticating to an alternative cloud environment
        "customerId": "", # Optional parameter. Required only when using ZPA
        "microtenantId": "", # Optional parameter. Required only when using ZPA with Microtenant
+       "partnerId": "", # Optional parameter. When provided, automatically includes x-partner-id header in all requests
        "logging": {"enabled": False, "verbose": False},
    }
 
@@ -503,6 +516,7 @@ or
 ::
 
    -----BEGIN PRIVATE KEY-----
+   # Example private key (not a real key)
    MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCv3krdYg3z7h0H
    60QoePJMghllQxsfPxp3mgFfYEaIbF88Z8dvPZEfhAtP19/Mv62ASjwgqzQzKHRV
    -----END PRIVATE KEY-----
@@ -534,6 +548,129 @@ Client ``ZscalerClient``.
 Note, that custom headers will be overwritten with default headers with
 the same name. This doesn't allow breaking the client. Get default
 headers:
+
+Automatic x-partner-id Header Injection
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The SDK automatically includes the ``x-partner-id`` header in all API
+requests when ``partnerId`` is provided in the configuration. This
+feature works seamlessly across all services (ZIA, ZPA, ZTW, ZCC, ZDX,
+ZWA) and both OneAPI and Legacy clients.
+
+**How it works:**
+
+-  When ``partnerId`` is provided via config dictionary or
+   ``ZSCALER_PARTNER_ID`` environment variable, the SDK automatically
+   adds ``x-partner-id: <partnerId>`` to all request headers
+-  If ``partnerId`` is not provided, the header is not included
+-  No additional code is required - the header injection is handled
+   automatically by the SDK
+
+**Example:**
+
+.. code:: py
+
+   from zscaler import ZscalerClient
+
+   config = {
+       "clientId": '{yourClientId}',
+       "clientSecret": '{yourClientSecret}',
+       "vanityDomain": '{yourvanityDomain}',
+       "partnerId": "542585sdsdw", # Automatically adds x-partner-id header to all requests
+       "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+       with ZscalerClient(config) as client:
+           # All API requests will automatically include: x-partner-id: 542585sdsdw
+           groups, resp, err = client.zpa.segment_groups.list_groups()
+           # ... rest of your code
+
+**Note:** This feature is also supported in Legacy clients. When using
+``LegacyZPAClient``, ``LegacyZIAClient``, etc., you can provide
+``partnerId`` in the config dictionary and the header will be
+automatically included in all requests.
+
+ZIA and ZTW Context Manager
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Zscaler SDK provides a context manager pattern that automatically handles authentication and session cleanup for both ZIA and ZTW services. This pattern ensures that all configuration changes are properly activated when the context manager exits.
+
+How Context Manager Works
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When you use the ``with`` statement with a Zscaler client, the following happens automatically:
+
+1. **Authentication**: The client authenticates when entering the context
+2. **Session Management**: A session is established and maintained throughout the context
+3. **Automatic Deauthentication**: When exiting the context, the client automatically deauthenticates, which activates all staged configuration changes
+
+Implicit Activation Process
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The context manager implements an "implicit activation" approach where:
+
+- **All changes are final**: Configuration changes are automatically activated when the context exits
+- **No manual activation required**: You don't need to remember to call activation endpoints
+- **Deterministic behavior**: You always know that exiting the context will activate changes
+- **Automation-friendly**: Perfect for scripts and automation scenarios
+
+Example Usage
+^^^^^^^^^^^^^^
+
+.. code:: py
+
+   from zscaler import ZscalerClient
+
+   config = {
+       "clientId": '{yourClientId}',
+       "clientSecret": '{yourClientSecret}',
+       "vanityDomain": '{yourvanityDomain}',
+       "cloud": "beta", # Optional when authenticating to an alternative cloud environment
+       "customerId": "", # Optional parameter. Required only when using ZPA
+       "microtenantId": "", # Optional parameter. Required only when using ZPA with Microtenant
+       "partnerId": "", # Optional parameter. When provided, automatically includes x-partner-id header in all requests
+       "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+       with ZscalerClient(config) as client:
+           # Make ZIA configuration changes
+           added_role, response, error = client.zia.admin_roles.add_role(
+               name="New API Role",
+               description="Role created via API",
+               feature_permissions={"ZIA_ADMIN_ROLE": "READ"}
+           )
+           if error:
+               print(f"Error adding role: {error}")
+               return
+           
+           # Make ZTW configuration changes
+           added_group, response, error = client.ztw.ip_destination_groups.add_group(
+               name="New IP Group",
+               description="IP group created via API"
+           )
+           if error:
+               print(f"Error adding IP group: {error}")
+               return
+           
+           print("All changes made successfully")
+       
+       # Context manager automatically deauthenticates here
+       # All staged changes are activated automatically for both ZIA and ZTW
+       print("Context exited - all changes have been activated")
+
+   if __name__ == "__main__":
+       main()
+
+Benefits
+^^^^^^^^
+
+- **Automatic cleanup**: No need to manually deauthenticate
+- **Error handling**: Even if an exception occurs, the context manager ensures proper cleanup
+- **Staged configuration activation**: All changes are activated when the context exits
+- **Simplified code**: No need to remember activation steps
+- **Multi-service support**: Works seamlessly with both ZIA and ZTW services
 
 Zscaler OneAPI Rate Limiting
 ----------------------------
@@ -923,6 +1060,175 @@ UPPERCASE characters. The following are accepted:
 |                    | checks            |                            |
 +--------------------+-------------------+----------------------------+
 
+Zscaler ZIdentity API
+-------------------------------
+
+This SDK supports programmatic integration with the Zscaler ZIdentity API service.
+
+The authentication to Zscaler ZIdentity service via the OneAPI framework, requires uses the API client `ZscalerClient`
+
++--------------------+-------------------+----------------------------+
+| Argument           | Description       | Environment variable       |
++====================+===================+============================+
+| ``clientId``       | *(String)*        | ``ZSCALER_CLIENT_ID``      |
+|                    | Zscaler API       |                            |
+|                    | Client ID, used   |                            |
+|                    | with              |                            |
+|                    | ``clientSecret``  |                            |
+|                    | or ``PrivateKey`` |                            |
+|                    | OAuth auth mode.  |                            |
++--------------------+-------------------+----------------------------+
+| ``clientSecret``   | *(String)* A      | ``ZSCALER_CLIENT_SECRET``  |
+|                    | string that       |                            |
+|                    | contains the      |                            |
+|                    | password for the  |                            |
+|                    | API admin.        |                            |
++--------------------+-------------------+----------------------------+
+| ``privateKey``     | *(String)* A      | ``Z                        |
+|                    | string Private    | SCALER_CLIENT_PRIVATEKEY`` |
+|                    | key value.        |                            |
++--------------------+-------------------+----------------------------+
+| ``vanityDomain``   | *(String)* Refers | ``ZSCALER_VANITY_DOMAIN``  |
+|                    | to the domain     |                            |
+|                    | name used by your |                            |
+|                    | organization      |                            |
+|                    | ``ht              |                            |
+|                    | tps://<vanity_dom |                            |
+|                    | ain>.zslogin.net/ |                            |
+|                    | oauth2/v1/token`` |                            |
++--------------------+-------------------+----------------------------+
+| ``cloud``          | *(String)* The    | ``ZSCALER_CLOUD``          |
+|                    | host and basePath |                            |
+|                    | for the cloud     |                            |
+|                    | services API is   |                            |
+|                    | ``$api.<cloud_n   |                            |
+|                    | ame>.zsapi.net``. |                            |
++--------------------+-------------------+----------------------------+
+
+Initialize OneAPI OAuth 2.0 Client
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Zidentity OneAPI Client ID and Client Secret Authentication
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Construct a client instance by passing your Zidentity `clientId`, `clientSecret` and `vanityDomain`:
+
+.. code:: py
+
+   from zscaler import ZscalerClient
+
+   config = {
+      "clientId": '{yourClientId}',
+      "clientSecret": '{yourClientSecret}',
+      "vanityDomain": '{yourvanityDomain}',
+      "cloud": "beta", # Optional when authenticating to an alternative cloud environment
+      "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+      with ZscalerClient(config) as client:
+         users, _, error = client.zidentity.groups.list_groups()
+         if error:
+               print(f"Error listing users: {error}")
+               return
+
+         print(f"Total users found: {len(users)}")
+
+   if __name__ == "__main__":
+      main()
+
+
+Zidentity OneAPI Client ID and Private Key Authentication
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. code:: py
+
+   from zscaler import ZscalerClient
+
+   config = {
+      "clientId": '{yourClientId}',
+      "privateKey": '{yourPrivateKey}',
+      "vanityDomain": '{yourvanityDomain}',
+      "cloud": "beta", # Optional when authenticating to an alternative cloud environment
+      "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+      with ZscalerClient(config) as client:
+         users, _, error = client.zidentity.groups.list_groups()
+         if error:
+               print(f"Error listing users: {error}")
+               return
+
+         print(f"Total users found: {len(users)}")
+
+   if __name__ == "__main__":
+      main()
+
+Zscaler Sandbox Authentication
+-------------------------------
+
+To authenticate to the Zscaler Sandbox service you must authenticate by instantiating the `ZscalerClient`.
+
+Authentication to Zscaler Sandbox requires the attribute/parameter `sandboxCloud`. The following cloud environments are supported:
+
+* `zscaler`
+* `zscalerone`
+* `zscalertwo`
+* `zscalerthree`
+* `zscloud`
+* `zscalerbeta`
+* `zscalergov`
+* `zscalerten`
+* `zspreview`
+
+Environment variables
+~~~~~~~~~~~~~~~~~~~~~
+
+You can provide credentials via the `ZSCALER_SANDBOX_TOKEN`, `ZSCALER_SANDBOX_CLOUD` environment variables,
+representing your Zscaler Sandbox authentication paraemters respectively `sandboxToken`, `sandboxCloud`
+
++--------------------+-------------------+----------------------------+
+| Argument           | Description       | Environment variable       |
++====================+===================+============================+
+| ``sandboxToken``   | *(String)* The ZIA| ``ZSCALER_SANDBOX_TOKEN``  |
+|                    | Sandbox Token     |                            |
++--------------------+-------------------+----------------------------+
+| ``sandboxCloud``   | *(String)* The ZIA| ``ZSCALER_SANDBOX_CLOUD``  |
+|                    | Sandbox Cloud     |                            |
++--------------------+-------------------+----------------------------+
+
+Zscaler Sandbox Client Initialization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code:: py
+
+   from zscaler import ZscalerClient
+
+   config = {
+      "sandboxToken": '{yourSandboxToken}',
+      "sandboxCloud": '{yourSandboxCloud}',
+      "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+
+      script_dir = os.path.dirname(os.path.abspath(__file__))
+      file_path = os.path.join(script_dir, "test-pe-file.exe")
+      force_analysis = True
+
+      with ZscalerClient(config) as client:
+         submit, _, err = client.zia.sandbox.submit_file(file_path=file_path, force=force_analysis)
+
+         if err:
+               print(f"Error submitting file: {err}")
+         else:
+               print("File submitted successfully!")
+               print(f"Response: {submit}")
+
+   if __name__ == "__main__":
+      main()
+
 Zscaler Legacy API Framework
 ----------------------------
 
@@ -1027,6 +1333,83 @@ ZIA Legacy Client Initialization
 
    if __name__ == "__main__":
        main()
+
+ZIA and ZTW Context Manager
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The Zscaler SDK provides a context manager pattern that automatically handles authentication and session cleanup for both ZIA and ZTW services. This pattern ensures that all configuration changes are properly activated when the context manager exits.
+
+How Context Manager Works
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When you use the ``with`` statement with a Zscaler client, the following happens automatically:
+
+1. **Authentication**: The client authenticates when entering the context
+2. **Session Management**: A session is established and maintained throughout the context
+3. **Automatic Deauthentication**: When exiting the context, the client automatically deauthenticates, which activates all staged configuration changes
+
+Implicit Activation Process
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The context manager implements an "implicit activation" approach where:
+
+- **All changes are final**: Configuration changes are automatically activated when the context exits
+- **No manual activation required**: You don't need to remember to call activation endpoints
+- **Deterministic behavior**: You always know that exiting the context will activate changes
+- **Automation-friendly**: Perfect for scripts and automation scenarios
+
+Example Usage
+^^^^^^^^^^^^^^
+
+.. code:: py
+
+   import random
+   from zscaler.oneapi_client import LegacyZIAClient
+
+   config = {
+       "username": '{yourUsername}',
+       "password": '{yourPassword}',
+       "api_key": '{yourApiKey}',
+       "cloud": '{yourCloud}',
+       "logging": {"enabled": False, "verbose": False},
+   }
+
+   def main():
+       with LegacyZIAClient(config) as client:
+           # Make configuration changes
+           added_label, response, error = client.zia.rule_labels.add_label(
+               name=f"NewLabel_{random.randint(1000, 10000)}",
+               description=f"NewLabel_{random.randint(1000, 10000)}",
+           )
+           if error:
+               print(f"Error adding label: {error}")
+               return
+           
+           # Make more changes
+           updated_role, response, error = client.zia.admin_roles.update_role(
+               role_id="12345",
+               name="Updated Role Name"
+           )
+           if error:
+               print(f"Error updating role: {error}")
+               return
+           
+           print("All changes made successfully")
+       
+       # Context manager automatically deauthenticates here
+       # All staged changes are activated automatically
+       print("Context exited - all changes have been activated")
+
+   if __name__ == "__main__":
+       main()
+
+Benefits
+^^^^^^^^
+
+- **Automatic cleanup**: No need to manually deauthenticate
+- **Error handling**: Even if an exception occurs, the context manager ensures proper cleanup
+- **Staged configuration activation**: All changes are activated when the context exits
+- **Simplified code**: No need to remember activation steps
 
 ZTW Legacy Authentication
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1353,6 +1736,13 @@ You can provide credentials via the ``ZDX_CLIENT_ID``,
 |                    | key_secret key    |                            |
 |                    | for the ZDX       |                            |
 |                    | Portal.           |                            |
++--------------------+-------------------+----------------------------+
+| ``cloud``          | *(String)* The    | ``ZDX_CLOUD``              |
+|                    | cloud name        |                            |
+|                    | prefix that       |                            |
+|                    | identifies the    |                            |
+|                    | correct API       |                            |
+|                    | endpoint.         |                            |
 +--------------------+-------------------+----------------------------+
 
 ZDX Legacy Client Initialization

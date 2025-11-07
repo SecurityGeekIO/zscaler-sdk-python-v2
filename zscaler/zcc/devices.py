@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.utils import format_url, zcc_param_map, zcc_param_mapper
@@ -23,16 +24,18 @@ from zscaler.zcc.models.devices import ForceRemoveDevices
 from zscaler.zcc.models.devices import SetDeviceCleanupInfo
 from zscaler.zcc.models.devices import DeviceCleanup
 from zscaler.zcc.models.devices import DeviceDetails
+from zscaler.types import APIResult
 from datetime import datetime
 
 
 class DevicesAPI(APIClient):
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
         self._zcc_base_endpoint = "/zcc/papi/public/v1"
 
+    @zcc_param_mapper
     def download_devices(self, query_params=None, filename: str = None):
         """
         Downloads the list of devices as a CSV file from the ZCC portal.
@@ -106,8 +109,10 @@ class DevicesAPI(APIClient):
             raise Exception("Error creating request for downloading devices.")
 
         response, error = self._request_executor.execute(request, return_raw_response=True)
-        if error or response is None:
-            raise Exception("Error executing request for downloading devices.")
+        if error:
+            raise error
+        if response is None:
+            raise Exception("No response received when downloading devices.")
 
         content_type = response.headers.get("Content-Type", "").lower()
         if not content_type.startswith("application/octet-stream") and not response.text.startswith('"User","Device type"'):
@@ -118,6 +123,7 @@ class DevicesAPI(APIClient):
 
         return filename
 
+    @zcc_param_mapper
     def download_service_status(self, query_params=None, filename: str = None):
         """
         Downloads service status for all devices from the ZCC portal.
@@ -191,8 +197,10 @@ class DevicesAPI(APIClient):
             raise Exception("Error creating request for downloading service status.")
 
         response, error = self._request_executor.execute(request, return_raw_response=True)
-        if error or response is None:
-            raise Exception("Error executing request for downloading service status.")
+        if error:
+            raise error
+        if response is None:
+            raise Exception("No response received when downloading devices.")
 
         content_type = response.headers.get("Content-Type", "").lower()
         if not content_type.startswith("application/octet-stream") and not response.text.startswith('"User","Device type"'):
@@ -204,7 +212,105 @@ class DevicesAPI(APIClient):
         return filename
 
     @zcc_param_mapper
-    def list_devices(self, query_params=None) -> tuple:
+    def download_disable_reasons(self, query_params=None, filename: str = None):
+        """
+        Downloads or exports a report as a CSV file showing the disable reasons of devices.
+
+        Args:
+            query_params (dict, optional): A dictionary containing supported filters.
+
+                ``[query_params.os_types]`` {list}: Filter by OS type. Valid values:
+                    ios, android, windows, macos, linux.
+
+                ``[query_params.start_date]`` {str}: Start date for the report. Accepts various formats:
+                    YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, YYYY-MM-DDTHH:MM:SS, etc. Will be converted to ZCC API format.
+
+                ``[query_params.end_date]`` {str}: End date for the report. Accepts various formats:
+                    YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, YYYY-MM-DDTHH:MM:SS, etc. Will be converted to ZCC API format.
+
+                ``[query_params.time_zone]`` {str}: IANA time zone for date interpretation.
+                    Examples: 'America/New_York', 'UTC', 'Europe/London'.
+
+            filename (str, optional): Custom filename for the CSV file. Defaults to timestamped name.
+
+        Returns:
+            str: Path to the downloaded CSV file.
+
+        Examples:
+            Download disable reasons report for Windows devices:
+
+            >>> try:
+            ...     filename = client.zcc.devices.download_disable_reasons(
+            ...         query_params={
+            ...             "os_types": ["windows"],
+            ...             "start_date": "2024-01-01",
+            ...             "end_date": "2024-01-31",
+            ...             "time_zone": "America/New_York"
+            ...         },
+            ...         filename="disable_reasons_jan2024.csv"
+            ...     )
+            ...     print(f"Disable reasons report downloaded successfully: {filename}")
+            ... except Exception as e:
+            ...     print(f"Error during download: {e}")
+
+            Download disable reasons for all devices with specific date range:
+
+            >>> try:
+            ...     filename = client.zcc.devices.download_disable_reasons(
+            ...         query_params={
+            ...             "start_date": "2024-01-01 00:00:00",
+            ...             "end_date": "2024-01-31 23:59:59",
+            ...             "time_zone": "UTC"
+            ...         }
+            ...     )
+            ...     print(f"Report downloaded: {filename}")
+            ... except Exception as e:
+            ...     print(f"Error: {e}")
+        """
+        query_params = query_params or {}
+
+        if not filename:
+            filename = f"zcc-disable-reasons-{datetime.now().strftime('%Y%m%d-%H_%M_%S')}.csv"
+
+        # The zcc_param_mapper decorator handles parameter mapping and validation
+        # We just need to pass the query_params through
+        params = query_params.copy()
+
+        http_method = "get".upper()
+        api_url = format_url(f"{self._zcc_base_endpoint}/downloadDisableReasons")
+
+        # Prepare headers - include Time-Zone if provided
+        headers = {"Accept": "*/*"}
+        if "Time-Zone" in params:
+            headers["Time-Zone"] = params.pop("Time-Zone")
+
+        request, error = self._request_executor.create_request(
+            http_method,
+            api_url,
+            params=params,
+            headers=headers
+        )
+
+        if error:
+            raise Exception("Error creating request for downloading disable reasons report.")
+
+        response, error = self._request_executor.execute(request, return_raw_response=True)
+        if error:
+            raise error
+        if response is None:
+            raise Exception("No response received when downloading disable reasons report.")
+
+        content_type = response.headers.get("Content-Type", "").lower()
+        if not content_type.startswith("application/octet-stream") and not response.text.startswith('"User","Device type"'):
+            raise Exception("Invalid response content type or unexpected response format.")
+
+        with open(filename, "wb") as f:
+            f.write(response.content)
+
+        return filename
+
+    @zcc_param_mapper
+    def list_devices(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Returns the list of devices enrolled in the Client Connector Portal.
 
@@ -229,7 +335,7 @@ class DevicesAPI(APIClient):
             Prints all devices in the Client Connector Portal to the console:
 
             >>> device_list, _, err = client.zcc.devices.list_devices(
-            ... query_params = { "os_type": "3", 'page': 1, 'page_size': 1})
+            ... query_params = {'username': 'jdoe@acme.com', "os_type": "3", 'page': 1, 'page_size': 1})
             >>> if err:
             ...     print(f"Error listing devices: {err}")
             ...     return
@@ -266,7 +372,7 @@ class DevicesAPI(APIClient):
 
         return result, response, None
 
-    def get_device_cleanup_info(self) -> tuple:
+    def get_device_cleanup_info(self) -> APIResult[dict]:
         """
         Returns device cleanup sync information from the Client Connector Portal.
 
@@ -313,7 +419,7 @@ class DevicesAPI(APIClient):
 
         return result, response, None
 
-    def update_device_cleanup_info(self, **kwargs) -> tuple:
+    def update_device_cleanup_info(self, **kwargs) -> APIResult[dict]:
         """
         Set Device Cleaup Information
 
@@ -362,7 +468,7 @@ class DevicesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_device_details(self, query_params=None) -> tuple:
+    def get_device_details(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
        Lists device details of enrolled devices of your organization.
 
@@ -371,27 +477,25 @@ class DevicesAPI(APIClient):
                 ``[query_params.udid]`` {str, optional}: Filter by unique device identifier.
 
         Returns:
-            :obj:`list`: Returns device detail information in the Client Connector Portal.
+            :obj:`DeviceDetails`: Returns device detail information in the Client Connector Portal.
 
         Examples:
-            Prints all devices in the Client Connector Portal to the console:
+            Prints device details in the Client Connector Portal to the console:
 
             >>> details, _, err = client.zcc.devices.get_device_details()
             >>> if err:
             ...     print(f"Error listing device details: {err}")
             ...     return
-            ...  for device in details:
-            ...     print(device.as_dict())
+            ... print(details.as_dict())
 
-            Prints all devices in the Client Connector Portal to the console:
+            Prints device details in the Client Connector Portal to the console:
 
             >>> details, _, err = client.zcc.devices.get_device_details(
             ... query_params:{'username': 'jdoe'})
             >>> if err:
             ...     print(f"Error listing device details: {err}")
             ...     return
-            ...  for device in details:
-            ...     print(device.as_dict())
+            ... print(details.as_dict())
         """
         http_method = "get".upper()
         api_url = format_url(
@@ -401,6 +505,8 @@ class DevicesAPI(APIClient):
         """
         )
 
+        query_params = query_params or {}
+
         body = {}
         headers = {}
 
@@ -409,19 +515,19 @@ class DevicesAPI(APIClient):
         if error:
             return (None, None, error)
 
-        response, error = self._request_executor.execute(request, DeviceDetails)
+        response, error = self._request_executor.execute(request)
         if error:
             return (None, response, error)
 
         try:
-            result = []
-            for item in response.get_results():
-                result.append(DeviceDetails(self.form_response_body(item)))
+            # Handle single object response directly since getDeviceDetails returns a single object
+            result = DeviceDetails(self.form_response_body(response.get_body()))
         except Exception as error:
             return (None, response, error)
         return (result, response, None)
 
-    def remove_devices(self, query_params=None, **kwargs) -> tuple:
+    @zcc_param_mapper
+    def remove_devices(self, query_params: Optional[dict] = None, **kwargs) -> APIResult[dict]:
         """
         Remove of the devices from the Client Connector Portal.
 
@@ -431,6 +537,11 @@ class DevicesAPI(APIClient):
                 ``[query_params.page_size]`` {int}: Specifies the page size.
                     If not provided, the default page size is 30.
                     The max page size is 5000.
+
+                client_connector_version (list[str]): List of the client connector agent versions
+                os_type (int): Valid options are: ios, android, windows, macos, linux.
+                udids (list[str]): The list of udids for the devices to be removed
+                user_name (str): The username i.e jdoe@acme.com of the user to which the device is associated with.
 
         Returns:
             :obj:`list`: Remove devices from the Client Connector Portal.
@@ -484,7 +595,8 @@ class DevicesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def force_remove_devices(self, query_params=None, **kwargs) -> tuple:
+    @zcc_param_mapper
+    def force_remove_devices(self, query_params: Optional[dict] = None, **kwargs) -> APIResult[dict]:
         """
         Force remove of the devices from the Client Connector Portal.
 
@@ -495,6 +607,11 @@ class DevicesAPI(APIClient):
                     If not provided, the default page size is 30.
                     The max page size is 5000.
 
+                client_connector_version (list[str]): List of the client connector agent versions
+                os_type (int): Valid options are: ios, android, windows, macos, linux.
+                udids (list[str]): The list of udids for the devices to be removed
+                user_name (str): The username i.e jdoe@acme.com of the user to which the device is associated with.
+
         Returns:
             :obj:`list`: Forces the removal of devices from the Client Connector Portal.
 
@@ -503,9 +620,9 @@ class DevicesAPI(APIClient):
 
             >>> remove_devices, _, error = client.zcc.devices.force_remove_devices(
             ...     client_connector_version=['3.0.0.57'],
-            ...     os_type='3',
+            ...     os_type='windows',
             ...     udids='VMware-42-02-38-a5-5f-9c-86-39-ff-5a-d0-60-5c-35-68-90:D630C3617830C5C0B2DDE986EA7D994324C4EC1D',
-            ...     username='jdoe@acme.com'
+            ...     user_name='jdoe@acme.com'
             ... )
             >>> if error:
             ...     print(f"Error removing device: {error}")
@@ -547,7 +664,7 @@ class DevicesAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def remove_machine_tunnel(self, query_params=None, **kwargs) -> tuple:
+    def remove_machine_tunnel(self, query_params: Optional[dict] = None, **kwargs) -> APIResult[dict]:
         """
         Remove machine tunnel devices from the Client Connector Portal.
 

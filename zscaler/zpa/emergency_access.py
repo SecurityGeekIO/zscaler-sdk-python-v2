@@ -14,10 +14,12 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zpa.models.emergency_access import EmergencyAccessUser
 from zscaler.utils import format_url
+from zscaler.types import APIResult
 
 
 class EmergencyAccessAPI(APIClient):
@@ -31,7 +33,7 @@ class EmergencyAccessAPI(APIClient):
         customer_id = config["client"].get("customerId")
         self._zpa_base_endpoint = f"/zpa/mgmtconfig/v1/admin/customers/{customer_id}"
 
-    def list_users(self, query_params=None, **kwargs) -> tuple:
+    def list_users(self, query_params: Optional[dict] = None, **kwargs) -> APIResult[dict]:
         """
         Enumerates emergency access in your organization with pagination.
         A subset of emergency access can be returned that match a supported
@@ -40,12 +42,12 @@ class EmergencyAccessAPI(APIClient):
         Args:
             query_params {dict}: Map of query parameters for the request.
 
-                ``[query_params.page]`` {str}: Specifies the page number.
+                ``[query_params.page_id]`` {str}: Specifies the page number.
 
                 ``[query_params.page_size]`` {str}: Specifies the page size.
                     If not provided, the default page size is 20. The max page size is 500.
 
-                ``[query_params.search]`` {str}: Search string for filtering results.
+                ``[query_params.search]`` {str}: The search string used to support search by features and fields for the API.
                 ``[query_params.microtenant_id]`` {str}: The unique identifier of the microtenant of ZPA tenant.
 
         Returns:
@@ -53,7 +55,7 @@ class EmergencyAccessAPI(APIClient):
 
         Examples:
             >>> access_list, _, err = client.zpa.emergency_access.list_users(
-            ... query_params={'search': 'portal01', 'page': '1', 'page_size': '100'})
+            ... query_params={'search': 'first_name+EQ+Emily', 'page_id': '1', 'page_size': '100'})
             ... if err:
             ...     print(f"Error listing emergency access users: {err}")
             ...     return
@@ -70,9 +72,7 @@ class EmergencyAccessAPI(APIClient):
         )
 
         query_params = query_params or {}
-        query_params.update(kwargs)
-
-        microtenant_id = query_params.pop("microtenant_id", None)
+        microtenant_id = query_params.get("microtenant_id", None)
         if microtenant_id:
             query_params["microtenantId"] = microtenant_id
 
@@ -92,7 +92,7 @@ class EmergencyAccessAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def get_user(self, user_id: str, query_params=None) -> tuple:
+    def get_user(self, user_id: str, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Returns information on the specified emergency access user.
 
@@ -137,7 +137,7 @@ class EmergencyAccessAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def add_user(self, activate_now=True, **kwargs) -> tuple:
+    def add_user(self, activate_now=True, **kwargs) -> APIResult[dict]:
         """
         Add an emergency access user.
 
@@ -146,6 +146,7 @@ class EmergencyAccessAPI(APIClient):
             first_name (str): The first name of the emergency access user.
             last_name (str): The last name of the emergency access user.
             user_id (str): The unique identifier of the emergency access user.
+            update_enabled (bool): Indicates if the emergency access user can be updated (true) or not (false).
             activate_now (bool, optional): Indicates if the emergency access user is activated upon creation. Defaults to True.
 
         Returns:
@@ -199,7 +200,7 @@ class EmergencyAccessAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_user(self, user_id: str, activate_now=True, **kwargs) -> tuple:
+    def update_user(self, user_id: str, activate_now=True, **kwargs) -> APIResult[dict]:
         """
         Updates the specified emergency access user.
 
@@ -267,7 +268,7 @@ class EmergencyAccessAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def activate_user(self, user_id: str, send_email: bool = False, **kwargs) -> tuple:
+    def activate_user(self, user_id: str, send_email: bool = False, **kwargs) -> APIResult[dict]:
         """
         Activates the emergency access user.
 
@@ -315,7 +316,7 @@ class EmergencyAccessAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def deactivate_user(self, user_id: str, **kwargs) -> tuple:
+    def deactivate_user(self, user_id: str, **kwargs) -> APIResult[dict]:
         """
         Deactivates the emergency access user.
 

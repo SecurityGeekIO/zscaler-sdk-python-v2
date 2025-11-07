@@ -14,10 +14,12 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.api_client import APIClient
 from zscaler.request_executor import RequestExecutor
 from zscaler.zia.models.shadow_it_report import CloudapplicationsAndTags
 from zscaler.utils import format_url, convert_keys
+from zscaler.types import APIResult
 
 
 class ShadowITAPI(APIClient):
@@ -27,7 +29,7 @@ class ShadowITAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
@@ -43,9 +45,17 @@ class ShadowITAPI(APIClient):
         """
         return [{"id": str(id)} for id in id_list]
 
-    def list_apps(self, query_params=None) -> tuple:
+    def list_apps(self, query_params: Optional[dict] = None) -> APIResult[dict]:
         """
         Gets the list of predefined and custom cloud applications
+
+        Args:
+            query_params (dict):
+                Map of query parameters for the request.
+
+                ``[query_params.page_number]`` (int): Specifies the page number. The numbering starts at 0.
+
+                ``[query_params.limit]`` (int): Specifies the max number of cloud applications that must be retrieved in a page
 
         Returns:
             obj:`Tuple`: A list of cloud applications.
@@ -53,7 +63,8 @@ class ShadowITAPI(APIClient):
         Examples:
             Get a list of 10 custom cloud applications:
 
-            >>> app_list, response, error = client.zia.shadow_it_report.list_apps(query_params={'limit': '10'})
+            >>> app_list, response, error = client.zia.shadow_it_report.list_apps(
+            ... query_params={'page_number': 1, 'limit': '10'})
             ... if error:
             ...     print(f"Error listing custom cloud applications: {error}")
             ...     return
@@ -93,7 +104,7 @@ class ShadowITAPI(APIClient):
 
         return (result, response, None)
 
-    def list_custom_tags(self) -> tuple:
+    def list_custom_tags(self) -> APIResult[dict]:
         """
         List all custom tags by name and id.
 
@@ -103,7 +114,7 @@ class ShadowITAPI(APIClient):
         Examples:
             Get a list of 10 custom cloud applications:
 
-            >>> app_list, response, error = client.zia.shadow_it_report.list_custom_tags(query_params={'limit': '10'})
+            >>> app_list, response, error = client.zia.shadow_it_report.list_custom_tags()
             ... if error:
             ...     print(f"Error listing custom tags: {error}")
             ...     return
@@ -141,7 +152,7 @@ class ShadowITAPI(APIClient):
 
         return (result, response, None)
 
-    def bulk_update(self, sanction_state: str, **kwargs) -> tuple:
+    def bulk_update(self, sanction_state: str, **kwargs) -> APIResult[dict]:
         """
         Updates application status and tag information for predefined or custom cloud applications based on the
         IDs specified.
@@ -166,14 +177,29 @@ class ShadowITAPI(APIClient):
             :obj:`dict`: The response from the ZIA API.
 
         Examples:
-            Update the sanction state of a cloud application::
+            Update the sanction state to sanctioned of a cloud application:
 
-                zia.cloud_apps.bulk_update("sanctioned", application_ids=["12345"])
+            >>> updated_application, _, error = client.zia.shadow_it_report.bulk_update("sanctioned",
+            ...     application_ids=["2228401"],
+            ...     custom_tag_ids=["1"]
+            ... )
+            >>> if error:
+            ...     print(f"Error updating applications: {error}")
+            ...     return
+            >>> if isinstance(updated_application, dict) and not updated_application:
+            ...     print("Applications updated successfully")
 
-            Update the sanction state and custom tags of a cloud application::
+            Update the sanction state and custom tags of a cloud application:
 
-                zia.cloud_apps.bulk_update("sanctioned", application_ids=["12345"], custom_tag_ids=["67890"])
-
+            >>> updated_application, _, error = client.zia.shadow_it_report.bulk_update("unsanctioned",
+            ...     application_ids=["2228401"],
+            ...     custom_tag_ids=["1"]
+            ... )
+            >>> if error:
+            ...     print(f"Error updating applications: {error}")
+            ...     return
+            >>> if isinstance(updated_application, dict) and not updated_application:
+            ...     print("Applications updated successfully")
         """
         http_method = "put".upper()
         api_url = format_url(
@@ -217,9 +243,11 @@ class ShadowITAPI(APIClient):
         if error:
             return (None, response, error)
 
-        return (response.get_body(), response, None)
+        body = response.get_body() if response else None
+        result = self.form_response_body(body) if body else {}
+        return (result, response, None)
 
-    def export_shadow_it_report(self, duration: str = "LAST_1_DAYS", **kwargs) -> tuple:
+    def export_shadow_it_report(self, duration: str = "LAST_1_DAYS", **kwargs) -> APIResult[dict]:
         """
         Export the Shadow IT Report (in CSV format) for the cloud applications recognized by Zscaler
         based on their usage in your organisation.

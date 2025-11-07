@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 from zscaler.zpa.models import app_connector_groups as app_connector_groups
@@ -28,11 +29,10 @@ class PolicySetControllerV1(ZscalerObject):
     A class representing a Policy Set Controller.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
 
         if config:
-            # Handle fields
             self.id = config["id"] if "id" in config else None
             self.policy_set_id = config["policySetId"] if "policySetId" in config else None
             self.modified_time = config["modifiedTime"] if "modifiedTime" in config else None
@@ -43,11 +43,15 @@ class PolicySetControllerV1(ZscalerObject):
             self.rule_order = config["ruleOrder"] if "ruleOrder" in config else None
             self.priority = config["priority"] if "priority" in config else None
             self.policy_type = config["policyType"] if "policyType" in config else None
+            self.post_actions = config["postActions"] if "postActions" in config else None
             self.operator = config["operator"] if "operator" in config else None
             self.action = config["action"] if "action" in config else None
+            self.action_id = config["actionId"] if "actionId" in config else None
             self.reauth_idle_timeout = config["reauthIdleTimeout"] if "reauthIdleTimeout" in config else None
             self.reauth_timeout = config["reauthTimeout"] if "reauthTimeout" in config else None
             self.custom_msg = config["customMsg"] if "customMsg" in config else None
+            self.device_posture_failure_notification_enabled = config["devicePostureFailureNotificationEnabled"] \
+                if "devicePostureFailureNotificationEnabled" in config else None
             self.disabled = config["disabled"] if "disabled" in config else None
             self.extranet_enabled = config["extranetEnabled"] if "extranetEnabled" in config else False
             self.microtenant_id = config["microtenantId"] if "microtenantId" in config else None
@@ -58,9 +62,11 @@ class PolicySetControllerV1(ZscalerObject):
                 config["zpnInspectionProfileName"] if "zpnInspectionProfileName" in config else None
             )
             self.version = config["version"] if "version" in config else None
+            self.restriction_type = config["restrictionType"] if "restrictionType" in config else None
+            self.read_only = config["readOnly"] if "readOnly" in config else None
+            self.zscaler_managed = config["zscalerManaged"] if "zscalerManaged" in config else None
             self.default_rule = config["defaultRule"] if "defaultRule" in config else False
 
-            # Handle conditions using ZscalerCollection
             self.conditions = ZscalerCollection.form_list(config.get("conditions", []), Condition)
 
             self.app_connector_groups = ZscalerCollection.form_list(
@@ -73,6 +79,10 @@ class PolicySetControllerV1(ZscalerObject):
 
             self.service_edge_groups = ZscalerCollection.form_list(
                 config["serviceEdgeGroups"] if "serviceEdgeGroups" in config else [], service_edge_groups.ServiceEdgeGroup
+            )
+
+            self.desktop_policy_mappings = ZscalerCollection.form_list(
+                config["desktopPolicyMappings"] if "desktopPolicyMappings" in config else [], common.DesktopPolicyMappingsDTO
             )
 
             if "privilegedCapabilities" in config:
@@ -127,7 +137,6 @@ class PolicySetControllerV1(ZscalerObject):
             else:
                 self.credential_pool = None
         else:
-            # Defaults when config is None
             self.id = None
             self.modified_time = None
             self.creation_time = None
@@ -137,8 +146,10 @@ class PolicySetControllerV1(ZscalerObject):
             self.rule_order = None
             self.priority = None
             self.policy_type = None
+            self.post_actions = None
             self.operator = None
             self.action = None
+            self.action_id = None
             self.custom_msg = None
             self.disabled = None
             self.extranet_dto = None
@@ -159,9 +170,14 @@ class PolicySetControllerV1(ZscalerObject):
             self.privileged_capabilities = None
             self.privileged_portal_capabilities = None
             self.reauth_idle_timeout = None
+            self.restriction_type = None
             self.reauth_timeout = None
+            self.read_only = None
+            self.zscaler_managed = None
+            self.device_posture_failure_notification_enabled = None
+            self.desktop_policy_mappings = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
@@ -173,8 +189,10 @@ class PolicySetControllerV1(ZscalerObject):
             "ruleOrder": self.rule_order,
             "priority": self.priority,
             "policyType": self.policy_type,
+            "postActions": self.post_actions,
             "operator": self.operator,
             "action": self.action,
+            "actionId": self.action_id,
             "customMsg": self.custom_msg,
             "disabled": self.disabled,
             "extranetEnabled": self.extranet_enabled,
@@ -192,10 +210,15 @@ class PolicySetControllerV1(ZscalerObject):
             "credentialPool": self.credential_pool,
             "privilegedCapabilities": self.privileged_capabilities,
             "privilegedPortalCapabilities": self.privileged_portal_capabilities,
+            "restrictionType": self.restriction_type,
+            "readOnly": self.read_only,
+            "zscalerManaged": self.zscaler_managed,
             "conditions": [condition.request_format() for condition in self.conditions],
             "appConnectorGroups": [group.request_format() for group in self.app_connector_groups],
             "appServerGroups": [group.request_format() for group in self.app_server_groups],
             "serviceEdgeGroups": [group.request_format() for group in self.service_edge_groups],
+            "devicePostureFailureNotificationEnabled": self.device_posture_failure_notification_enabled,
+            "desktopPolicyMappings": [mapping.request_format() for mapping in self.desktop_policy_mappings],
         }
         parent_req_format.update(current_obj_format)
         return parent_req_format
@@ -203,7 +226,7 @@ class PolicySetControllerV1(ZscalerObject):
 
 # The Condition class used within PolicySetController (kept inline with how operands are structured)
 class Condition(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
 
         if config:
@@ -226,7 +249,7 @@ class Condition(ZscalerObject):
             self.negated = False
             self.operands = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
@@ -242,7 +265,7 @@ class Condition(ZscalerObject):
 
 
 class Operand(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
 
         if config:
@@ -269,7 +292,7 @@ class Operand(ZscalerObject):
             self.idp_id = None
             self.idp_name = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,

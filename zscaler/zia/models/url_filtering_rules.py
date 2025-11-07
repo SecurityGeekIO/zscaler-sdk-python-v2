@@ -14,6 +14,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
 
@@ -29,6 +30,7 @@ from zscaler.zia.models import user_management as user_management
 from zscaler.zia.models import urlcategory as urlcategory
 from zscaler.zia.models import rule_labels as labels
 from zscaler.zia.models import workload_groups as workload_groups
+from zscaler.zia.models import common as common
 
 
 class URLFilteringRule(ZscalerObject):
@@ -36,7 +38,7 @@ class URLFilteringRule(ZscalerObject):
     A class representing a URL Filtering Rule object.
     """
 
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         super().__init__(config)
         if config:
             self.id = config["id"] if "id" in config else None
@@ -53,7 +55,6 @@ class URLFilteringRule(ZscalerObject):
             self.validity_end_time = config["validityEndTime"] if "validityEndTime" in config else None
             self.validity_time_zone_id = config["validityTimeZoneId"] if "validityTimeZoneId" in config else None
             self.last_modified_time = config["lastModifiedTime"] if "lastModifiedTime" in config else None
-            self.last_modified_by = config["lastModifiedBy"] if "lastModifiedBy" in config else None
             self.enforce_time_validity = config["enforceTimeValidity"] if "enforceTimeValidity" in config else False
             self.action = config["action"] if "action" in config else None
             self.ciparule = config["ciparule"] if "ciparule" in config else False
@@ -75,7 +76,9 @@ class URLFilteringRule(ZscalerObject):
             self.device_trust_levels = ZscalerCollection.form_list(
                 config["deviceTrustLevels"] if "deviceTrustLevels" in config else [], str
             )
-
+            self.user_risk_score_levels = ZscalerCollection.form_list(
+                config["userRiskScoreLevels"] if "userRiskScoreLevels" in config else [], str
+            )
             # Handling nested objects and lists of objects
             self.locations = ZscalerCollection.form_list(
                 config["locations"] if "locations" in config else [], location.LocationManagement
@@ -102,6 +105,9 @@ class URLFilteringRule(ZscalerObject):
             self.location_groups = ZscalerCollection.form_list(
                 config["locationGroups"] if "locationGroups" in config else [], location_group.LocationGroup
             )
+            self.source_ip_groups = ZscalerCollection.form_list(
+                config["sourceIpGroups"] if "sourceIpGroups" in config else [], cloud_firewall_source_groups.IPSourceGroup
+            )
             self.labels = ZscalerCollection.form_list(config["labels"] if "labels" in config else [], labels.RuleLabels)
             self.devices = ZscalerCollection.form_list(config["devices"] if "devices" in config else [], devices.Devices)
             self.device_groups = ZscalerCollection.form_list(
@@ -111,6 +117,15 @@ class URLFilteringRule(ZscalerObject):
             # Handling nested single object for CBIProfile
             self.cbi_profile = isolation.CBIProfile(config["cbiProfile"]) if "cbiProfile" in config else None
 
+            if "lastModifiedBy" in config:
+                if isinstance(config["lastModifiedBy"], common.CommonBlocks):
+                    self.last_modified_by = config["lastModifiedBy"]
+                elif config["lastModifiedBy"] is not None:
+                    self.last_modified_by = common.CommonBlocks(config["lastModifiedBy"])
+                else:
+                    self.last_modified_by = None
+            else:
+                self.last_modified_by = None
         else:
             # Defaults if config is None
             self.id = None
@@ -149,9 +164,11 @@ class URLFilteringRule(ZscalerObject):
             self.labels = []
             self.devices = []
             self.device_groups = []
+            self.user_risk_score_levels = []
+            self.source_ip_groups = []
             self.cbi_profile = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Return the object as a dictionary in the format expected for API requests.
         """
@@ -181,6 +198,8 @@ class URLFilteringRule(ZscalerObject):
             "urlCategories2": self.url_categories2,
             "requestMethods": self.request_methods,
             "deviceTrustLevels": self.device_trust_levels,
+            "userRiskScoreLevels": self.user_risk_score_levels,
+            "sourceIpGroups": [group.request_format() for group in (self.source_ip_groups or [])],
             "locations": [location.request_format() for location in (self.locations or [])],
             "groups": [group.request_format() for group in self.groups],
             "departments": [department.request_format() for department in (self.departments or [])],

@@ -14,11 +14,12 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 
 
 class EnrollmentCertificate(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the EnrollmentCertificate model based on the API response.
 
@@ -47,10 +48,10 @@ class EnrollmentCertificate(ZscalerObject):
             self.csr = config["csr"] if config and "csr" in config else None
             self.parent_cert_id = config["parentCertId"] if config and "parentCertId" in config else None
             self.parent_cert_name = config["parentCertName"] if config and "parentCertName" in config else None
-            self.zrsa_encrypted_private_key = (
+            self.zrsaencryptedprivatekey = (
                 config["zrsaencryptedprivatekey"] if config and "zrsaencryptedprivatekey" in config else None
             )
-            self.zrsa_encrypted_session_key = (
+            self.zrsaencryptedsessionkey = (
                 config["zrsaencryptedsessionkey"] if config and "zrsaencryptedsessionkey" in config else None
             )
             self.microtenant_id = config["microtenantId"] if "microtenantId" in config else None
@@ -79,12 +80,12 @@ class EnrollmentCertificate(ZscalerObject):
             self.csr = None
             self.parent_cert_id = None
             self.parent_cert_name = None
-            self.zrsa_encrypted_private_key = None
-            self.zrsa_encrypted_session_key = None
+            self.zrsaencryptedprivate_key = None
+            self.zrsaencryptedsessionkey = None
             self.microtenant_id = None
             self.root_certificate_id = None
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         """
         Formats the model data for API requests.
         """
@@ -108,8 +109,8 @@ class EnrollmentCertificate(ZscalerObject):
             "csr": self.csr,
             "parentCertId": self.parent_cert_id,
             "parentCertName": self.parent_cert_name,
-            "zrsaencryptedprivatekey": self.zrsa_encrypted_private_key,
-            "zrsaencryptedsessionkey": self.zrsa_encrypted_session_key,
+            "zrsaencryptedprivatekey": self.zrsaencryptedprivatekey,
+            "zrsaencryptedsessionkey": self.zrsaencryptedsessionkey,
             "rootCertificateId": self.root_certificate_id,
             "microtenantId": self.microtenant_id,
         }

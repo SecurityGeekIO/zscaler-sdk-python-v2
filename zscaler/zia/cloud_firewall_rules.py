@@ -14,32 +14,53 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.request_executor import RequestExecutor
 from zscaler.api_client import APIClient
 from zscaler.zia.models.cloud_firewall_rules import FirewallRule
 from zscaler.utils import format_url, transform_common_id_fields, reformat_params
-import json
+from zscaler.types import APIResult
 
 
 class FirewallPolicyAPI(APIClient):
 
     _zia_base_endpoint = "/zia/api/v1"
 
-    def __init__(self, request_executor):
+    def __init__(self, request_executor: "RequestExecutor") -> None:
         super().__init__()
         self._request_executor: RequestExecutor = request_executor
 
     def list_rules(
         self,
-        query_params=None,
-    ) -> tuple:
+        query_params: Optional[dict] = None,
+    ) -> APIResult[dict]:
         """
         List firewall rules in your organization.
         If the `search` parameter is provided, the function filters the rules client-side.
 
         Args:
             query_params {dict}: Map of query parameters for the request.
-                ``[query_params.search]`` {str}: Search string for filtering results by rule name.
+                ``[query_params.rule_name]`` {str}: Filters rules based on rule names using the specified keywords
+                ``[query_params.rule_label]`` {str}: Filters rules based on rule labels using the specified keywords
+                ``[query_params.rule_order]`` {str}: Filters rules based on rule order using the specified keywords
+                ``[query_params.rule_description]`` {str}: Filters rules based on descriptions using the specified keywords
+                ``[query_params.rule_action]`` {str}: Filters rules based on rule actions using the specified keywords
+                ``[query_params.location]`` {str}: Filters rules based on locations using the specified keywords
+                ``[query_params.department]`` {str}: Filters rules based on user departments using the specified keywords
+                ``[query_params.group]`` {str}: Filters rules based on user groups using the specified keywords
+                ``[query_params.user]`` {str}: Filters rules based on users using the specified keywords
+                ``[query_params.device]`` {str}: Filters rules based on devices using the specified keywords
+                ``[query_params.device_group]`` {str}: Filters rules based on device groups using the specified keywords
+                ``[query_params.device_trust_level]`` {str}: Filters rules based on device trust levels using keywords
+                ``[query_params.src_ips]`` {str}: Filters rules based on source IP addresses using the specified keywords
+                ``[query_params.dest_addresses]`` {str}: Filters rules based on destination IP using the specified keywords
+                ``[query_params.src_ip_groups]`` {str}: Filters rules based on source IP groups using the specified keywords
+                ``[query_params.dest_ip_groups]`` {str}: Filters rules based on destination groups using the specified keywords
+                ``[query_params.nw_application]`` {str}: Filters rules based on network applications using keywords
+                ``[query_params.nw_services]`` {str}: Filters rules based on network services using the specified keywords
+                ``[query_params.dest_ip_categories]`` {str}: Filters rules based on destination URL categories using keywords
+                ``[query_params.page]`` {str}: Specifies the page offset
+                ``[query_params.page_size]`` {str}: Specifies the page size. Default size is set to 5,000 if not specified.
 
         Returns:
             tuple: A tuple containing (list of firewall rules instances, Response, error)
@@ -85,7 +106,7 @@ class FirewallPolicyAPI(APIClient):
     def get_rule(
         self,
         rule_id: int,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Returns information for the specified firewall filter rule.
 
@@ -131,7 +152,7 @@ class FirewallPolicyAPI(APIClient):
     def add_rule(
         self,
         **kwargs,
-    ) -> tuple:
+    ) -> APIResult[dict]:
         """
         Adds a new firewall filter rule.
 
@@ -209,9 +230,8 @@ class FirewallPolicyAPI(APIClient):
 
         body = kwargs
 
-        # Convert 'enabled' to 'state' (ENABLED/DISABLED) if it's present in the payload
-        if "enabled" in kwargs:
-            kwargs["state"] = "ENABLED" if kwargs.pop("enabled") else "DISABLED"
+        if "enabled" in body:
+            body["state"] = "ENABLED" if body.pop("enabled") else "DISABLED"
 
         transform_common_id_fields(reformat_params, body, body)
 
@@ -235,7 +255,7 @@ class FirewallPolicyAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def update_rule(self, rule_id: int, **kwargs) -> tuple:
+    def update_rule(self, rule_id: int, **kwargs) -> APIResult[dict]:
         """
         Updates an existing firewall filter rule.
 
@@ -312,8 +332,8 @@ class FirewallPolicyAPI(APIClient):
         body = kwargs
 
         # Convert 'enabled' to 'state' (ENABLED/DISABLED) if it's present in the payload
-        if "enabled" in kwargs:
-            kwargs["state"] = "ENABLED" if kwargs.pop("enabled") else "DISABLED"
+        if "enabled" in body:
+            body["state"] = "ENABLED" if body.pop("enabled") else "DISABLED"
 
         transform_common_id_fields(reformat_params, body, body)
 
@@ -333,7 +353,7 @@ class FirewallPolicyAPI(APIClient):
             return (None, response, error)
         return (result, response, None)
 
-    def delete_rule(self, rule_id: int) -> tuple:
+    def delete_rule(self, rule_id: int) -> APIResult[dict]:
         """
         Deletes the specified firewall filter rule.
 

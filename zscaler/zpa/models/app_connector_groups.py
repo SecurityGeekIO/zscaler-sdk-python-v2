@@ -14,12 +14,14 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 """
 
+from typing import Dict, List, Optional, Any, Union
 from zscaler.oneapi_object import ZscalerObject
 from zscaler.oneapi_collection import ZscalerCollection
+from zscaler.zpa.models import server_group as server_group
 
 
 class AppConnectorGroup(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the AppConnectorGroup model based on API response.
 
@@ -64,11 +66,18 @@ class AppConnectorGroup(ZscalerObject):
             self.site_id = config["siteId"] if "siteId" in config else None
             self.site_name = config["siteName"] if "siteName" in config else None
             self.lss_app_connector_group = config["lssAppConnectorGroup"] if "lssAppConnectorGroup" in config else False
+            self.read_only = config["readOnly"] if "readOnly" in config else None
+            self.restriction_type = config["restrictionType"] if "restrictionType" in config else None
+            self.zscaler_managed = config["zscalerManaged"] if "zscalerManaged" in config else None
+            self.dc_hosting_info = config["dcHostingInfo"] if "dcHostingInfo" in config else None
 
             self.ip_acl = ZscalerCollection.form_list(config["ipAcl"] if "ipAcl" in config else [], str)
 
             self.np_assistant_group = NPAssistantGroup(config["npAssistantGroup"] if "npAssistantGroup" in config else None)
 
+            self.server_groups = ZscalerCollection.form_list(
+                config["serverGroups"] if "serverGroups" in config else [], server_group.ServerGroup
+            )
         else:
             self.id = None
             self.ip_acl = None
@@ -84,7 +93,6 @@ class AppConnectorGroup(ZscalerObject):
             self.upgrade_priority = None
             self.version_profile_visibility_scope = None
             self.upgrade_time_in_secs = None
-            self.upgrade_priority = None
             self.upgrade_day = None
             self.location = None
             self.latitude = None
@@ -104,8 +112,13 @@ class AppConnectorGroup(ZscalerObject):
             self.site_id = None
             self.site_name = None
             self.lss_app_connector_group = None
+            self.read_only = None
+            self.restriction_type = None
+            self.zscaler_managed = None
+            self.dc_hosting_info = None
+            self.server_groups = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
@@ -141,13 +154,18 @@ class AppConnectorGroup(ZscalerObject):
             "siteId": self.site_id,
             "siteName": self.site_name,
             "lssAppConnectorGroup": self.lss_app_connector_group,
+            "readOnly": self.read_only,
+            "restrictionType": self.restriction_type,
+            "zscalerManaged": self.zscaler_managed,
+            "dcHostingInfo": self.dc_hosting_info,
+            "serverGroups": [server_group.request_format() for server_group in self.server_groups],
         }
         parent_req_format.update(current_obj_format)
         return parent_req_format
 
 
 class NPAssistantGroup(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the NPAssistantGroup model based on API response.
         """
@@ -158,6 +176,7 @@ class NPAssistantGroup(ZscalerObject):
             self.creation_time = config["creationTime"] if "creationTime" in config else None
             self.modified_time = config["modifiedTime"] if "modifiedTime" in config else None
             self.modified_by = config["modifiedBy"] if "modifiedBy" in config else None
+            self.mtu = config["mtu"] if "mtu" in config else None
             self.lan_subnets = [LanSubnet(subnet) for subnet in config["lanSubnets"]] if "lanSubnets" in config else []
         else:
             self.id = None
@@ -165,9 +184,10 @@ class NPAssistantGroup(ZscalerObject):
             self.creation_time = None
             self.modified_time = None
             self.modified_by = None
+            self.mtu = None
             self.lan_subnets = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
@@ -175,6 +195,7 @@ class NPAssistantGroup(ZscalerObject):
             "creationTime": self.creation_time,
             "modifiedTime": self.modified_time,
             "modifiedBy": self.modified_by,
+            "mtu": self.mtu,
             "lanSubnets": [subnet.request_format() for subnet in self.lan_subnets],
         }
         parent_req_format.update(current_obj_format)
@@ -182,7 +203,7 @@ class NPAssistantGroup(ZscalerObject):
 
 
 class LanSubnet(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the LanSubnet model based on API response.
         """
@@ -212,7 +233,7 @@ class LanSubnet(ZscalerObject):
             self.fqdns = []
             self.np_dns_ns_record = NPDnsNsRecord()
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
@@ -232,7 +253,7 @@ class LanSubnet(ZscalerObject):
 
 
 class NPDnsNsRecord(ZscalerObject):
-    def __init__(self, config=None):
+    def __init__(self, config: Optional[Dict[str, Any]] = None) -> None:
         """
         Initialize the NPDnsNsRecord model based on API response.
         """
@@ -258,7 +279,7 @@ class NPDnsNsRecord(ZscalerObject):
             self.fqdn = []
             self.nameserver_ips = []
 
-    def request_format(self):
+    def request_format(self) -> Dict[str, Any]:
         parent_req_format = super().request_format()
         current_obj_format = {
             "id": self.id,
